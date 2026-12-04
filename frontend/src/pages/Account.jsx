@@ -31,7 +31,7 @@ export function AccountPage({ children, wide = false }) {
 
   return (
     <main className={wide ? 'account-page account-wide' : 'account-page'}>
-      <div className="brand"><img src={brandMark} width="24" height="24" alt="" />portagraph</div>
+      <div className="brand" translate="no"><img src={brandMark} width="24" height="24" alt="" />PortaGraph</div>
       {children}
     </main>
   )

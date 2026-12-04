@@ -26,7 +26,7 @@ function Brand({ onNavigate }) {
   return (
     <a className="brand" href="?" onClick={onNavigate}>
       <img src={brandMark} width="24" height="24" alt="" />
-      <span>portagraph</span>
+      <span translate="no">PortaGraph</span>
     </a>
   )
 }

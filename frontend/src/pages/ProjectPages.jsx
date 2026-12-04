@@ -61,8 +61,7 @@ export function Analysis({ runs, pending, item, job }) {
       {!pending && <FileCoverage snapshot={currentResult ? snapshot : { meta: { coverage: selected?.coverage ?? {} } }} />}
       {item && <section className="card summary-card">
         <div className="split-heading">
-          <h2>{selected ? `анализ #${selected.id}` : 'запуск не найден'}</h2>
-          <a className="text-link" href="#/analysis">все запуски →</a>
+          <h2><a className="overview-section-link" href="#/analysis">{selected ? `Анализ № ${selected.id}` : 'Запуск не найден'}</a></h2>
         </div>
         {selected && <>
           <p>✓ завершён, {name}</p>

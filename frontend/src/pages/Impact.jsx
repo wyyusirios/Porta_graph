@@ -92,14 +92,14 @@ export function Impact({ item, runId, runs = [], securityOnly = false, findingsO
   if (selectedReport) {
     return (
       <div className="page impact-document-page">
-        <a className="text-link" href={base}>← Все проблемы</a>
+        <a className="text-link" href={base}>← Проблемы и рекомендации</a>
         <ImpactReport report={selectedReport} standalone base={base} sourceDocument={savedDocument} />
       </div>
     )
   }
 
   if (item && !node) {
-    return <div className="page"><h1>Отчёт не найден</h1><a className="text-link" href="#/impact">← все отчёты</a></div>
+    return <div className="page"><h1>Отчёт не найден</h1><a className="text-link" href="#/impact">← Отчёты</a></div>
   }
 
   return (
@@ -107,7 +107,7 @@ export function Impact({ item, runId, runs = [], securityOnly = false, findingsO
       <div className="page-heading">
         <>{node && <h2>{componentName(node)}</h2>}</>
         {runId && <p>Замечания анализа #{runId}{!run?.reports ? ', для старого запуска подробности не сохранены' : ''}</p>}
-        {node && <a className="text-link" href="#/impact">← все отчёты</a>}
+        {node && <a className="text-link" href="#/impact">← Отчёты</a>}
       </div>
       {!securityOnly && !node && !findingsOnly && <><AiAnalysis ai={runId ? run?.ai ?? (run === runs[0] ? meta?.ai : null) : meta?.ai} summary={runId ? run?.aiSummary ?? (run === runs[0] ? aiSummary : null) : aiSummary} analysisHref={runId ? `#/analysis/${runId}` : '#/analysis'} />
       <details className="card summary-card"><summary>Общий отчёт и репозитории</summary><p>{runId ? run?.summary ?? 'Итог этого исторического запуска не сохранён.' : deterministicSummary(snapshot)}</p><p>Компоненты: {runId ? run?.counts?.nodes ?? '—' : nodes.length}, связи: {runId ? run?.counts?.edges ?? '—' : edges.length}, уникальные находки: {reports.length}</p><p>{Object.entries(reportSeverities).map(([key,label]) => `${label}: ${reports.filter(r => r.severity === key).length}`).join(', ')}</p>{[...new Set(reports.map(r => reportRepository(r,snapshot)).concat(runId ? run?.commits?.map(c => c.repository) ?? [] : snapshot.repositories.map(r => r.displayName ?? r.id)))].map(name => <details className="panel-section" key={name}><summary>{name}, {reports.filter(r => reportRepository(r,snapshot) === name).length} находок</summary><p>{runId ? 'Сведения сохранённого запуска.' : snapshot.repositories.find(r => (r.displayName ?? r.id) === name)?.description}</p><ul>{reports.filter(r => reportRepository(r,snapshot) === name).map(r => <li key={r.id}><a href={`${base}/${r.id}`}>{r.title}</a></li>)}</ul><p>Порядок исправлений: сначала критические и высокие риски, затем средние замечания. Подтвердите применимость по доказательствам.</p></details>)}</details></>}

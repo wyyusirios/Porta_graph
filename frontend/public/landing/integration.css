@@ -13,10 +13,12 @@
 }
 @media (max-width: 1000px) { .nav-shell { flex-wrap: wrap; } .main-nav { gap: 16px; } }
 @media (max-width: 650px) { .nav-shell { gap: 10px; } .login-link { font-size: 11px; padding: 8px; } .brand { font-size: 16px; gap: 8px; } .brand svg { width: 24px; } .menu-toggle { margin-left: 0; } }
-.problem-section { position:relative; isolation:isolate; }
-.problem-section::before { content:""; position:absolute; inset:20px 0 0 40%; background:url('./impact-paths.svg') center/contain no-repeat; opacity:.08; z-index:-1; pointer-events:none; }
-.capabilities-section { position:relative; isolation:isolate; }
-.capabilities-section::before { content:""; position:absolute; inset:0; background-image:linear-gradient(#8a8a8a12 1px,transparent 1px),linear-gradient(90deg,#8a8a8a12 1px,transparent 1px); background-size:80px 80px; opacity:.35; z-index:-1; pointer-events:none; }
+/* Sparse decoration stays within text sections, away from charts and the demo. */
+.hero { position:relative; isolation:isolate; }
+.hero::before { content:""; position:absolute; inset:0; background-image:linear-gradient(#c0c6d018 1px,transparent 1px),linear-gradient(90deg,#c0c6d018 1px,transparent 1px); background-size:88px 88px; opacity:.7; z-index:-1; pointer-events:none; mask-image:linear-gradient(180deg,transparent,#000 15%,#000 70%,transparent); }
+.workflow-section { position:relative; isolation:isolate; }
+.workflow-section::before { content:""; position:absolute; inset:24px 0; background:url('./impact-paths.svg') right center / min(75%, 900px) auto no-repeat; opacity:.09; mask-image:linear-gradient(180deg,transparent,#000 20%,#000 75%,transparent); z-index:-1; pointer-events:none; }
+@media(max-width:650px) { .hero::before { background-size:64px 64px; opacity:.4; } .workflow-section::before { background-size:auto 80%; opacity:.06; } }
 .architecture-demo .demo-workspace { display:grid; grid-template-columns:minmax(0,3fr) minmax(240px,1fr); border:1px solid #3a3a3a; margin:24px 0; }
 .demo-map { display:grid; grid-template-columns:1fr 1fr; gap:64px; padding:56px 40px; position:relative; min-width:0; }
 .demo-map>svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; stroke:#505050; stroke-width:1; }

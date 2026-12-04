@@ -14,6 +14,6 @@ export function assistantMemory(endpoint,conversations=[],job=null) {
    store.update({job:{status:'running',question,dialogId},error:''})
    try{const result=await api(endpoint+'/assistant',{question,dialogId,...(runId?{runId}:{})});store.update({messages:[...state.messages,{...result.answer,dialogId:result.answer.dialogId??dialogId}],job:{status:result.answer.answer?'completed':'failed',dialogId},...(!keepDraft&&state.dialogId===dialogId?{query:''}:{})})}
    catch(error){store.update({job:{status:'failed',question,dialogId},error:error.message||'Не удалось получить ответ ИИ'})}
- },newDialog:()=>store.update({dialogId:crypto.randomUUID(),query:'',mode:'ai',error:''})}
+ }}
  stores.set(endpoint,store);return store
 }

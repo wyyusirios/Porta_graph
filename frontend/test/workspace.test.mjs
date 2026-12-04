@@ -119,7 +119,7 @@ test('explain with AI opens assistant, supplies component and finding and submit
  const {window,document,posts}=await open(t,{repositories:[repo],snapshot,route:`findings/${report.id}`})
  const link=[...document.querySelectorAll('a')].find(a=>a.textContent==='Объяснить с ИИ →');assert.ok(link);link.click()
  await waitFor(()=>posts.some(p=>p.question))
- await waitFor(()=>document.querySelector('[aria-label="Диалог с ИИ"]')?.textContent.includes('Компонент обрабатывает запросы'))
+ await waitFor(()=>document.querySelector('[aria-label="История запросов"]')?.textContent.includes('Компонент обрабатывает запросы'))
  assert.equal(posts.filter(p=>p.question).length,1)
  assert.match(posts[0].question,/Запись HTML напрямую/);assert.match(posts[0].question,/Компонент:/);assert.match(posts[0].question,/src\/a.js/)
  assert.ok(posts[0].question.length<=1000)
@@ -382,7 +382,7 @@ test('source coverage lists all files with paging and keeps read-only languages 
 test('existing demo project still opens its original overview', async (t) => {
   const snapshot = JSON.parse(await readFile(new URL('../../backend/data/omega.json', import.meta.url), 'utf8'))
   const { document, errors } = await open(t, { snapshot })
-  assert.match(document.querySelector('.workspace').textContent, /центральные компоненты/)
+  assert.match(document.querySelector('.workspace').textContent, /центральные компоненты/i)
   assert.ok(document.querySelector('.stats-grid'))
   assert.deepEqual(errors, [])
 })
@@ -412,7 +412,7 @@ test('invalid historical analysis never shows latest checks; source viewer is nu
   const source=snapshot.sourceFiles[0];source.code='const html = "<img src=x onerror=alert(1)>";\nexport default html;'
   const {window,document,errors}=await open(t,{repositories:[repo],snapshot,runs:[{id:1,summary:'LATEST_ONLY',verification:{repositories:[]}}]})
   window.location.hash='/analysis/999'
-  await waitFor(()=>document.body.textContent.includes('запуск не найден'))
+  await waitFor(()=>/запуск не найден/i.test(document.body.textContent))
   assert.equal(document.querySelector('.verification-panel'),null)
   assert.equal(document.querySelector('.analysis-overview').textContent.includes('LATEST_ONLY'),false)
   window.location.hash=`/source/${source.repo}/${source.id}/2`
@@ -595,7 +595,7 @@ test('report recommendations open the saved problem in Findings with its solutio
 })
 
 
-test('assistant request survives leaving its page and new dialogue preserves previous answers',async t=>{
+test('assistant request history survives leaving its page without dialogue controls',async t=>{
  const snapshot=analyzeSources('memory',[{repository:repo,commit:'a'.repeat(40),paths:['src/a.js'],files:[{path:'src/a.js',text:'export const x=1;'}]}])
  let release;const assistantReply=new Promise(resolve=>{release=resolve})
  const {window,document,posts,errors}=await open(t,{repositories:[repo],snapshot,route:'assistant',assistantReply})
@@ -606,12 +606,12 @@ test('assistant request survives leaving its page and new dialogue preserves pre
  await waitFor(()=>document.querySelector('button[type="submit"]').disabled)
  await navigate(window,'overview');await navigate(window,'assistant')
  assert.match(document.querySelector('button[type="submit"]').textContent,/Ожидаем/)
- release();await waitFor(()=>document.querySelector('[aria-label="Диалог с ИИ"]').textContent.includes('Компонент обрабатывает запросы'))
+ release();await waitFor(()=>document.querySelector('[aria-label="История запросов"]').textContent.includes('Компонент обрабатывает запросы'))
  await navigate(window,'docs');await navigate(window,'assistant')
- assert.match(document.querySelector('[aria-label="Диалог с ИИ"]').textContent,/Объясни кратко/)
- document.querySelector('.assistant-dialog-heading button').click()
- await waitFor(()=>!document.querySelector('[aria-label="Диалог с ИИ"]').textContent.includes('Компонент обрабатывает запросы'))
- const history=document.querySelector('.assistant-history select');history.value='legacy';history.dispatchEvent(new window.Event('change',{bubbles:true}))
- await waitFor(()=>document.querySelector('[aria-label="Диалог с ИИ"]').textContent.includes('Компонент обрабатывает запросы'))
+ assert.match(document.querySelector('[aria-label="История запросов"]').textContent,/Объясни кратко/)
+ assert.equal(document.querySelector('.assistant-request-history select'),null)
+ assert.equal([...document.querySelectorAll('button')].some(b=>b.textContent.includes('Новый диалог')),false)
+ const entry=document.querySelector('.assistant-request-history details')
+ assert.ok(entry.open);entry.open=false;entry.querySelector('summary').click();assert.ok(entry.open)
  assert.equal(posts.length,1);assert.deepEqual(errors,[])
 })

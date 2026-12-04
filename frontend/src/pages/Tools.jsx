@@ -37,7 +37,7 @@ export function Documentation({ item }) {
     <div className="page documentation-page">
       <div className="page-heading documentation-heading">
         <>{selected && <h2>{selected.title}</h2>}</>
-        {item && <a className="text-link" href="#/docs">← Все документы</a>}
+        {item && <a className="text-link" href="#/docs">← Документация</a>}
       </div>
       {selected ? (
         <article className="card documentation-document">
@@ -60,13 +60,13 @@ export function Documentation({ item }) {
           </div>
           <p className="small muted" role="status">найдено: {matches.length}</p>
           {matches.length ? matches.map((document) => (
-            <section className="card documentation-card" key={document.id}>
+            <a className="card documentation-card" href={`#/docs/${document.id}`} key={document.id}>
               <div className="split-heading">
-                <h2><a href={`#/docs/${document.id}`}>{document.title} →</a></h2>
+                <h2>{document.title} →</h2>
                 <Status status={document.status} />
               </div>
               <p>{document.summary}</p>
-            </section>
+            </a>
           )) : <p>Документы с такими параметрами не найдены.</p>}
         </>
       )}
@@ -115,8 +115,8 @@ export function Assistant({ endpoint, conversations = [], assistantJob, context,
   const snapshot = useWorkspaceData()
   const store=useMemo(()=>assistantMemory(endpoint,conversations,assistantJob),[endpoint])
   const state=useSyncExternalStore(store.subscribe,store.get)
-  const {query,submitted,mode,error,dialogId}=state
-  const messages=state.messages.filter(m=>(m.dialogId??'legacy')===dialogId)
+  const {query,submitted,mode,error}=state
+  const messages=[...state.messages].reverse()
   const pending=state.job?.status==='running'
   const pendingQuestion=pending?state.job.question:''
   const setQuery=query=>store.update({query}),setMode=mode=>store.update({mode}),setSubmitted=submitted=>store.update({submitted})
@@ -174,8 +174,16 @@ export function Assistant({ endpoint, conversations = [], assistantJob, context,
         </div>
       </form>
       {error && <p role="alert">{error}</p>}
-      {pendingQuestion && <section className="card summary-card" role="status"><h2>Разбираем выбранный контекст</h2><p>{explanation?.title??pendingQuestion}</p><p className="small muted">ИИ сопоставляет компонент, результаты проверок и доказательства. Ответ появится в диалоге ниже.</p></section>}
-      {mode === 'ai' && <section className="card summary-card" aria-label="Диалог с ИИ"><div className="assistant-dialog-heading"><h2>Диалог</h2><div className="inline-actions"><a className="text-link" href="#/impact">Отчёты проекта →</a><button className="button" type="button" onClick={()=>store.newDialog()}>Новый диалог</button></div></div><label className="field assistant-history">История диалогов<select value={dialogId} onChange={event=>store.update({dialogId:event.target.value,query:'',error:''})}>{[...new Set([dialogId,...state.messages.map(m=>m.dialogId??'legacy'),...(state.job?.dialogId?[state.job.dialogId]:[])])].map(id=><option key={id} value={id}>{(state.messages.find(m=>(m.dialogId??'legacy')===id)?.question??(state.job?.dialogId===id?state.job.question:'Новый диалог')).slice(0,70)}</option>)}</select></label>{messages.length ? messages.map((message,index) => <div className="panel-section" key={index}><h2>{message.question}</h2><AiText text={message.answer ?? 'Не удалось получить ответ ИИ'} /></div>) : <p>Задайте вопрос о компонентах, зависимостях или результатах проверок. Используются сохранённые данные проекта.</p>}</section>}
+
+      {mode === 'ai' && <section className="card summary-card assistant-request-history" aria-label="История запросов">
+        <h2>История запросов</h2>
+        {pendingQuestion && <div className="assistant-request pending" role="status"><strong>{pendingQuestion}</strong><span className="small muted">Генерируется ответ…</span></div>}
+        {messages.map((message,index)=><details className="assistant-request" key={message.id??message.time??index} open={index===0}>
+          <summary><span className="assistant-request-question">{message.question}</span><span className="assistant-request-meta small muted">{message.time&&<time dateTime={message.time}>{new Date(message.time).toLocaleString('ru-RU')}</time>}<span>{message.answer?'Ответ готов':'Нет ответа'}</span></span></summary>
+          <AiText text={message.answer??'Не удалось получить ответ ИИ'} />
+        </details>)}
+        {!messages.length&&!pending&&<p className="muted">Здесь появятся ваши запросы и ответы ИИ.</p>}
+      </section>}
       {mode === 'local' && submitted && <section className="card summary-card" aria-labelledby="assistant-results">
         <h2 id="assistant-results">результаты поиска</h2>
         <p role="status">{results.length ? `«${submitted}», найдено: ${results.length}` : `По запросу «${submitted}» ничего не найдено.`}</p>

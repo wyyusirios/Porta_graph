@@ -8,7 +8,7 @@ import { componentName } from '../graph/normalizeGraph.js'
 function StatCard({ stat, analysisAge }) {
   return (
     <section className="card stat-card" style={{ '--accent': `var(--${stat.accent})` }}>
-      <h2 className="label">{stat.label}</h2>
+      <h2 className="label"><a className="overview-section-link" href={stat.metric === 'reports' ? '#/findings' : /репозитор/i.test(stat.label) ? '#/repositories' : /файл|анализ/i.test(stat.label) ? '#/analysis' : /компонент|связ/i.test(stat.label) ? '#/map' : '#/findings'}>{stat.label}</a></h2>
       <div className="stat-value">
         <strong style={{ color: stat.valueColor && `var(--${stat.valueColor})` }}>{stat.value}</strong>
         <span>{stat.unit}{stat.valueColor && typeof stat.value === 'number' && ` (анализ ${analysisAge})`}</span>
@@ -28,7 +28,8 @@ function StatCard({ stat, analysisAge }) {
 export function Overview({ projectName, analysisAge }) {
   const [expanded, setExpanded] = useState(false)
   const snapshot = useWorkspaceData()
-  const { centralComponents, description, reports, repositories, reviewNotes, stats, nodesById } = snapshot
+  const { centralComponents, description, reports, repositories, stats, nodesById } = snapshot
+  const documents = [...(snapshot.reportDocuments ?? [])].sort((a,b) => new Date(b.time ?? 0) - new Date(a.time ?? 0)).slice(0,3)
 
   return (
     <div className="page overview">
@@ -44,8 +45,7 @@ export function Overview({ projectName, analysisAge }) {
       </div>
       <section className="card overview-repositories">
         <div className="card-heading">
-          <h2>репозитории</h2><span className="muted small">[{repositories.length}]</span>
-          <a href="#/repositories" className="text-link">все →</a>
+          <h2><a className="overview-section-link" href="#/repositories">Репозитории</a></h2><span className="muted small">[{repositories.length}]</span>
         </div>
         <RepositoryTable expanded={expanded} />
         {repositories.length > 3 && <button className="expand-table" type="button" aria-controls="repository-rows" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
@@ -54,23 +54,21 @@ export function Overview({ projectName, analysisAge }) {
       </section>
       <div className="overview-details">
         <section className="card summary-card">
-          <h2>центральные компоненты</h2>
+          <h2><a className="overview-section-link" href="#/map">Центральные компоненты</a></h2>
           <div className="label">входящих связей</div>
           <ul className="line-list">
             {centralComponents.map(([id, count]) => <li key={id}><a href={`#/map/${id}`}>{componentName(nodesById.get(id), snapshot)}</a><span>{count}</span></li>)}
           </ul>
         </section>
-        <section className="card summary-card needs-review">
-          <h2>заметки по анализу</h2>
-          {reviewNotes.map((note) => (
-            <div key={note.title} className="panel-section">
-              {note.documentId || note.nodeId ? <a className="text-link" href={note.documentId ? `#/docs/${note.documentId}` : `#/map/${note.nodeId}`}>{note.title} →</a> : <h3>{note.title}</h3>}
-              <details className="quiet-details"><summary>Подробнее</summary><p>{note.description}</p></details>
-            </div>
-          ))}
+        <section className="card summary-card overview-reports">
+          <h2><a className="overview-section-link" href="#/impact">Отчёты</a></h2>
+          <ul className="line-list overview-report-list">{documents.map(document => (
+            <li key={document.id}><a href={`#/impact/document/${document.id}`}>Отчёт № {document.runId}<span className="small muted">{document.type === 'security' ? 'Аудит безопасности' : 'Анализ проекта'}</span>{document.time && <time className="small muted" dateTime={new Date(document.time).toISOString()}>{new Date(document.time).toLocaleString('ru-RU')}</time>}</a></li>
+          ))}</ul>
+          {!documents.length && <p className="small muted">Сохранённых отчётов пока нет.</p>}
         </section>
         <section className="card summary-card report-summary">
-          <div className="card-heading"><h2>Проблемы и рекомендации</h2><a className="text-link" href="#/findings">все →</a></div>
+          <div className="card-heading"><h2><a className="overview-section-link" href="#/findings">Проблемы и рекомендации</a></h2></div>
           <ul className="line-list report-list">
             {reports.slice(0, 3).map((report) => (
               <li key={report.id}><ReportSeverity severity={report.severity} /><a href={`#/findings/${report.id}`}>{report.title}</a></li>
