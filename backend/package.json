@@ -1,0 +1,12 @@
+{
+  "name": "portagraph-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --use-env-proxy --env-file-if-exists=.env server.js",
+    "test": "node --import ./test/setup.js --test test/*.test.js"
+  },
+  "dependencies": {
+    "typescript": "5.9.3"
+  }
+}

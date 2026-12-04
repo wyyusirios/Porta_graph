@@ -1,0 +1,673 @@
+{
+  "name": "ShopFlow",
+  "replayable": true,
+  "description": "Учебный интернет-магазин из 9 репозиториев: шлюз, авторизация, каталог, заказы, биллинг, уведомления, общая библиотека DTO, веб-фронтенд и инфраструктура.",
+  "sourceDescription": "Фрагменты из учебного анализа ShopFlow",
+  "selectedNode": "order-service",
+  "selectedCodeComponent": "order-service",
+  "examples": [
+    "order-service",
+    "orders.created",
+    "/api/auth/validate"
+  ],
+  "runs": [
+    {
+      "id": 2,
+      "time": null
+    }
+  ],
+  "repositories": [
+    {
+      "id": "api-gateway",
+      "type": "service",
+      "stack": "JAVA",
+      "files": 7,
+      "confidence": 0.95,
+      "health": 90,
+      "description": "Единая точка входа: маршрутизирует запросы к каталогу, заказам и авторизации."
+    },
+    {
+      "id": "auth-service",
+      "type": "service",
+      "stack": "JAVA",
+      "files": 13,
+      "confidence": 0.95,
+      "health": 90,
+      "description": "Регистрация, вход, выпуск и проверка JWT."
+    },
+    {
+      "id": "billing-service",
+      "type": "service",
+      "stack": "KOTLIN",
+      "files": 7,
+      "confidence": 0.95,
+      "health": 45,
+      "issues": [
+        "Платёжная интеграция требует проверки"
+      ],
+      "description": "Платежи через ЮKassa: читает orders.created, публикует payments.done."
+    },
+    {
+      "id": "catalog-service",
+      "type": "service",
+      "stack": "PYTHON",
+      "confidence": 0.95,
+      "health": 90,
+      "description": "Каталог товаров, цены и доступность."
+    },
+    {
+      "id": "order-service",
+      "type": "service",
+      "stack": "JAVA",
+      "confidence": 0.95,
+      "health": 100,
+      "path": "order-service/src/main/java/…",
+      "description": "Оформление заказов и управление их жизненным циклом. Проверяет пользователя в auth-service, цены – в catalog-service."
+    },
+    {
+      "id": "notification-svc",
+      "type": "service",
+      "stack": "PYTHON",
+      "confidence": 0.9,
+      "health": 70,
+      "issues": [
+        "Есть связь с низкой уверенностью"
+      ],
+      "description": "Отправляет уведомления о заказах через Mailgun."
+    },
+    {
+      "id": "common-dto",
+      "type": "library",
+      "confidence": 0.95,
+      "description": "Общие модели данных и контракты событий."
+    },
+    {
+      "id": "web-frontend",
+      "type": "frontend",
+      "stack": "TS",
+      "confidence": 0.95,
+      "health": 100,
+      "description": "Веб-интерфейс интернет-магазина."
+    },
+    {
+      "id": "infrastructure",
+      "type": "infra",
+      "description": "Конфигурация инфраструктуры демо-проекта."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "api-gateway",
+      "type": "service",
+      "stack": "JAVA",
+      "files": 7,
+      "confidence": 0.95,
+      "health": 90,
+      "description": "Единая точка входа: маршрутизирует запросы к каталогу, заказам и авторизации.",
+      "x": 482,
+      "y": 144
+    },
+    {
+      "id": "auth-service",
+      "type": "service",
+      "stack": "JAVA",
+      "files": 13,
+      "confidence": 0.95,
+      "health": 90,
+      "description": "Регистрация, вход, выпуск и проверка JWT.",
+      "x": 42,
+      "y": 252
+    },
+    {
+      "id": "billing-service",
+      "type": "service",
+      "stack": "KOTLIN",
+      "files": 7,
+      "confidence": 0.95,
+      "health": 45,
+      "issues": [
+        "Платёжная интеграция требует проверки"
+      ],
+      "description": "Платежи через ЮKassa: читает orders.created, публикует payments.done.",
+      "x": 702,
+      "y": 468
+    },
+    {
+      "id": "catalog-service",
+      "type": "service",
+      "stack": "PYTHON",
+      "confidence": 0.95,
+      "health": 90,
+      "description": "Каталог товаров, цены и доступность.",
+      "x": 922,
+      "y": 252
+    },
+    {
+      "id": "order-service",
+      "type": "service",
+      "stack": "JAVA",
+      "confidence": 0.95,
+      "health": 100,
+      "path": "order-service/src/main/java/…",
+      "description": "Оформление заказов и управление их жизненным циклом. Проверяет пользователя в auth-service, цены – в catalog-service.",
+      "x": 482,
+      "y": 252
+    },
+    {
+      "id": "notification-svc",
+      "type": "service",
+      "stack": "PYTHON",
+      "confidence": 0.9,
+      "health": 70,
+      "issues": [
+        "Есть связь с низкой уверенностью"
+      ],
+      "description": "Отправляет уведомления о заказах через Mailgun.",
+      "x": 262,
+      "y": 468
+    },
+    {
+      "id": "common-dto",
+      "type": "library",
+      "confidence": 0.95,
+      "description": "Общие модели данных и контракты событий.",
+      "x": 482,
+      "y": 576
+    },
+    {
+      "id": "web-frontend",
+      "type": "frontend",
+      "stack": "TS",
+      "confidence": 0.95,
+      "health": 100,
+      "description": "Веб-интерфейс интернет-магазина.",
+      "x": 482,
+      "y": 36
+    },
+    {
+      "id": "users",
+      "type": "database",
+      "stack": "POSTGRES",
+      "description": "Хранилище пользователей.",
+      "x": 42,
+      "y": 360
+    },
+    {
+      "id": "orders",
+      "type": "database",
+      "stack": "POSTGRES",
+      "description": "Хранилище заказов.",
+      "x": 262,
+      "y": 360
+    },
+    {
+      "id": "catalog",
+      "type": "database",
+      "stack": "POSTGRES",
+      "description": "Хранилище каталога.",
+      "x": 922,
+      "y": 360
+    },
+    {
+      "id": "orders.created",
+      "type": "topic",
+      "stack": "KAFKA",
+      "description": "Событие создания заказа.",
+      "x": 482,
+      "y": 360
+    },
+    {
+      "id": "payments.done",
+      "type": "topic",
+      "stack": "KAFKA",
+      "description": "Событие завершения платежа.",
+      "x": 702,
+      "y": 360
+    },
+    {
+      "id": "api.mailgun.net",
+      "type": "external",
+      "stack": "HTTPS",
+      "description": "API отправки электронной почты.",
+      "x": 42,
+      "y": 468
+    },
+    {
+      "id": "api.yookassa.ru",
+      "type": "external",
+      "stack": "HTTPS",
+      "description": "Платёжное API ЮKassa.",
+      "x": 922,
+      "y": 468
+    }
+  ],
+  "edges": [
+    {
+      "id": "web-frontend:api-gateway",
+      "from": "web-frontend",
+      "to": "api-gateway",
+      "type": "http",
+      "confidence": 0.95
+    },
+    {
+      "id": "api-gateway:auth-service",
+      "from": "api-gateway",
+      "to": "auth-service",
+      "type": "http",
+      "confidence": 0.9,
+      "fromOffset": -29
+    },
+    {
+      "id": "api-gateway:order-service",
+      "from": "api-gateway",
+      "to": "order-service",
+      "type": "http",
+      "confidence": 0.9,
+      "showLabel": true
+    },
+    {
+      "id": "api-gateway:catalog-service",
+      "from": "api-gateway",
+      "to": "catalog-service",
+      "type": "http",
+      "confidence": 0.9,
+      "fromOffset": 29
+    },
+    {
+      "id": "order-service:auth-service",
+      "from": "order-service",
+      "to": "auth-service",
+      "type": "http",
+      "confidence": 0.9,
+      "showLabel": true,
+      "evidence": {
+        "file": "AuthClient.java",
+        "line": 11,
+        "code": "RestClient.create(\"http://auth-service:8080\")"
+      }
+    },
+    {
+      "id": "order-service:catalog-service",
+      "from": "order-service",
+      "to": "catalog-service",
+      "type": "http",
+      "confidence": 0.9,
+      "showLabel": true
+    },
+    {
+      "id": "auth-service:users",
+      "from": "auth-service",
+      "to": "users",
+      "type": "data",
+      "confidence": 0.9
+    },
+    {
+      "id": "catalog-service:catalog",
+      "from": "catalog-service",
+      "to": "catalog",
+      "type": "data",
+      "confidence": 0.9
+    },
+    {
+      "id": "order-service:orders.created",
+      "from": "order-service",
+      "to": "orders.created",
+      "type": "publish",
+      "confidence": 0.9
+    },
+    {
+      "id": "order-service:orders",
+      "from": "order-service",
+      "to": "orders",
+      "type": "data",
+      "confidence": 0.85,
+      "fromOffset": -29,
+      "showLabel": true
+    },
+    {
+      "id": "order-service:payments.done",
+      "from": "order-service",
+      "to": "payments.done",
+      "type": "consume",
+      "confidence": 0.9,
+      "fromOffset": 29,
+      "showLabel": true
+    },
+    {
+      "id": "notification-svc:orders.created",
+      "from": "notification-svc",
+      "to": "orders.created",
+      "type": "consume",
+      "confidence": 0.9,
+      "toOffset": -29
+    },
+    {
+      "id": "billing-service:orders.created",
+      "from": "billing-service",
+      "to": "orders.created",
+      "type": "consume",
+      "confidence": 0.9,
+      "fromOffset": -29,
+      "toOffset": 29
+    },
+    {
+      "id": "billing-service:payments.done",
+      "from": "billing-service",
+      "to": "payments.done",
+      "type": "publish",
+      "confidence": 0.9,
+      "fromOffset": 29,
+      "toOffset": 29
+    },
+    {
+      "id": "notification-svc:api.mailgun.net",
+      "from": "notification-svc",
+      "to": "api.mailgun.net",
+      "type": "http",
+      "confidence": 0.9
+    },
+    {
+      "id": "billing-service:api.yookassa.ru",
+      "from": "billing-service",
+      "to": "api.yookassa.ru",
+      "type": "http",
+      "confidence": 0.9
+    },
+    {
+      "id": "notification-svc:order-service",
+      "from": "notification-svc",
+      "to": "order-service",
+      "type": "http",
+      "confidence": 0.5,
+      "routeX": 451,
+      "fromOffset": 50,
+      "toOffset": -55
+    },
+    {
+      "id": "billing-service:order-service",
+      "from": "billing-service",
+      "to": "order-service",
+      "type": "http",
+      "confidence": 0.6,
+      "routeX": 689,
+      "fromOffset": -54,
+      "toOffset": 54
+    },
+    {
+      "id": "auth-service:common-dto",
+      "from": "auth-service",
+      "to": "common-dto",
+      "type": "shared",
+      "confidence": 0.95,
+      "routeX": 230,
+      "fromOffset": 64,
+      "toOffset": -60
+    },
+    {
+      "id": "order-service:common-dto",
+      "from": "order-service",
+      "to": "common-dto",
+      "type": "shared",
+      "confidence": 0.95,
+      "routeX": 669,
+      "fromOffset": 68,
+      "toOffset": 64
+    },
+    {
+      "id": "billing-service:common-dto",
+      "from": "billing-service",
+      "to": "common-dto",
+      "type": "shared",
+      "confidence": 0.6,
+      "toOffset": 29
+    },
+    {
+      "id": "api-gateway:web-frontend",
+      "from": "api-gateway",
+      "to": "web-frontend",
+      "type": "http",
+      "confidence": 0.65,
+      "fromOffset": 42,
+      "toOffset": 42
+    }
+  ],
+  "stats": [
+    {
+      "label": "Репозитории",
+      "value": 9,
+      "unit": "подключено",
+      "accent": "service",
+      "segments": [
+        [
+          7,
+          "сервисов",
+          "service"
+        ],
+        [
+          1,
+          "фронтенд",
+          "frontend"
+        ],
+        [
+          1,
+          "библиотека",
+          "library"
+        ]
+      ]
+    },
+    {
+      "label": "Узлы графа",
+      "value": 102,
+      "unit": "узла",
+      "accent": "topic",
+      "segments": [
+        [
+          44,
+          "кода",
+          "service"
+        ],
+        [
+          3,
+          "БД",
+          "database"
+        ],
+        [
+          2,
+          "топика",
+          "topic"
+        ],
+        [
+          2,
+          "внешних",
+          "external"
+        ]
+      ]
+    },
+    {
+      "label": "Межрепо связи",
+      "value": 22,
+      "unit": "связи",
+      "accent": "paper",
+      "segments": [
+        [
+          18,
+          "уверенных",
+          "fog"
+        ],
+        [
+          4,
+          "на проверку",
+          "warn"
+        ]
+      ]
+    },
+    {
+      "label": "Здоровье",
+      "value": 81,
+      "unit": "в среднем",
+      "accent": "ok",
+      "valueColor": "ok",
+      "segments": [
+        [
+          6,
+          "хорошо",
+          "ok"
+        ],
+        [
+          2,
+          "внимание",
+          "warn"
+        ],
+        [
+          1,
+          "плохо",
+          "bad"
+        ]
+      ]
+    }
+  ],
+  "centralComponents": [
+    [
+      "common-dto",
+      3
+    ],
+    [
+      "auth-service",
+      2
+    ],
+    [
+      "catalog-service",
+      2
+    ],
+    [
+      "order-service",
+      2
+    ]
+  ],
+  "reports": [
+    {
+      "id": "auth-validation",
+      "node": "auth-service",
+      "title": "Меняем формат ответа /api/auth/validate",
+      "affected": [
+        "api-gateway",
+        "order-service"
+      ]
+    },
+    {
+      "id": "order-event",
+      "node": "order-service",
+      "title": "Переименовываем поле в OrderCreatedEvent",
+      "affected": [
+        "billing-service",
+        "notification-svc"
+      ]
+    }
+  ],
+  "sourceFiles": [
+    {
+      "id": "auth-client",
+      "repo": "order-service",
+      "name": "AuthClient.java",
+      "line": 11,
+      "code": "RestClient.create(\"http://auth-service:8080\")",
+      "dependsOn": "auth-controller"
+    },
+    {
+      "id": "auth-controller",
+      "repo": "auth-service",
+      "name": "AuthController.java",
+      "line": 19,
+      "code": "@PostMapping(\"/api/auth/validate\")"
+    },
+    {
+      "id": "order-events",
+      "repo": "order-service",
+      "name": "OrderEvents.java",
+      "line": 18,
+      "code": "kafka.send(\"orders.created\", event);",
+      "dependsOn": "order-created"
+    },
+    {
+      "id": "order-created",
+      "repo": "common-dto",
+      "name": "OrderCreatedEvent.java",
+      "line": 3,
+      "code": "public record OrderCreatedEvent(String orderId) {}"
+    },
+    {
+      "id": "billing-listener",
+      "repo": "billing-service",
+      "name": "OrderListener.kt",
+      "line": 12,
+      "code": "@KafkaListener(topics = [\"orders.created\"])",
+      "dependsOn": "order-created"
+    }
+  ],
+  "documents": [
+    {
+      "id": "shopflow",
+      "title": "Архитектура ShopFlow",
+      "status": "approved",
+      "summary": "Точки входа, сервисы и хранилища учебного магазина.",
+      "sections": [
+        [
+          "Вход в систему",
+          "web-frontend обращается к api-gateway. Шлюз маршрутизирует запросы в auth-service, catalog-service и order-service."
+        ],
+        [
+          "Хранилища",
+          "auth-service работает с базой users, catalog-service – с catalog, а order-service – с orders."
+        ]
+      ],
+      "nodes": [
+        "web-frontend",
+        "api-gateway",
+        "order-service"
+      ]
+    },
+    {
+      "id": "orders",
+      "title": "События заказов и платежей",
+      "status": "draft",
+      "summary": "Как orders.created связывает заказы, биллинг и уведомления.",
+      "sections": [
+        [
+          "Создание заказа",
+          "order-service публикует orders.created. Событие читают billing-service и notification-svc."
+        ],
+        [
+          "Завершение платежа",
+          "billing-service публикует payments.done. Этот топик читает order-service."
+        ]
+      ],
+      "nodes": [
+        "orders.created",
+        "payments.done"
+      ]
+    },
+    {
+      "id": "auth",
+      "title": "Контракт проверки авторизации",
+      "status": "outdated",
+      "summary": "Проверка JWT через /api/auth/validate и зависимые сервисы.",
+      "sections": [
+        [
+          "Проверка пользователя",
+          "order-service вызывает auth-service через HTTP. Изменение формата ответа затрагивает шлюз и сервис заказов."
+        ]
+      ],
+      "nodes": [
+        "auth-service",
+        "order-service"
+      ]
+    }
+  ],
+  "reviewNotes": [
+    {
+      "title": "notification-svc → order-service",
+      "description": "Уверенность 0.50",
+      "nodeId": "notification-svc"
+    }
+  ]
+}

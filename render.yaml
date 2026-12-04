@@ -1,0 +1,31 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Один бесплатный Docker-сервис: API (/api/*) и собранный фронтенд на одном домене.
+services:
+  - type: web
+    name: portagraph
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/session
+    autoDeploy: true
+    envVars:
+      # Ключ NVIDIA API Catalog (nvapi-...). Без него работает всё, кроме ИИ-функций.
+      - key: NVIDIA_API_KEY
+        sync: false
+      - key: NVIDIA_MODEL
+        value: z-ai/glm-5.3-flash
+      - key: AI_MAX_TOKENS_PER_REQUEST
+        value: "12000"
+      # Демо-аккаунты пересоздаются при каждом старте — удобно, т.к. на free-тарифе нет постоянного диска.
+      - key: ENABLE_DEMO_ACCOUNTS
+        value: "false"
+      - key: ANALYSIS_AUTOSTART
+        value: "true"
+      # Docker-исполнитель проверок (semgrep/gitleaks/osv) на Render недоступен; статический анализ работает.
+      - key: RUNNER_ENABLED
+        value: "false"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: TRUST_PROXY
+        value: "true"

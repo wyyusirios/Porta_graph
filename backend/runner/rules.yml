@@ -1,0 +1,24 @@
+rules:
+  - id: js-eval
+    languages: [javascript, typescript]
+    message: Динамическое выполнение кода через eval; проверьте источник данных.
+    severity: WARNING
+    pattern: eval(...)
+  - id: js-shell-execution
+    languages: [javascript, typescript]
+    message: Выполнение команды через shell; проверьте недоверенные аргументы.
+    severity: WARNING
+    patterns:
+      - pattern-either:
+          - pattern: $CP.exec($ARG, ...)
+          - pattern: $CP.execSync($ARG, ...)
+  - id: js-html-injection
+    languages: [javascript, typescript]
+    message: Присваивание HTML; требуется проверка очистки входных данных.
+    severity: WARNING
+    pattern: $ELEMENT.innerHTML = $VALUE
+  - id: python-shell
+    languages: [python]
+    message: Запуск shell-команды; проверьте недоверенные аргументы.
+    severity: WARNING
+    pattern: subprocess.run(..., shell=True, ...)

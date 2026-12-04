@@ -1,0 +1,12 @@
+**/node_modules/
+frontend/dist/
+backend/bd/
+*.log
+frontend/.verification/
+.verification/
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example

@@ -1,0 +1,130 @@
+{
+  "repository": "mdn/express-locallibrary-tutorial",
+  "commitSha": "52c8a3dd5013bd59c08ff3940adac94a3116bc0f",
+  "coverage": {
+    "treeFilesSeen": 59,
+    "eligibleFiles": 53,
+    "filesRead": 18,
+    "filesSkipped": 41,
+    "filesSentToAi": 0,
+    "treeTruncated": false,
+    "samplingLimited": true
+  },
+  "ai": {
+    "status": "disabled",
+    "requestedModel": "openrouter/free",
+    "actualModel": null
+  },
+  "nodes": 20,
+  "edges": 17,
+  "visibleNodes": 7,
+  "visibleEdges": 4,
+  "aggregatedPackages": 12,
+  "reports": 0,
+  "warnings": [
+    "Частичное покрытие: прочитано 18 из 53 подходящих файлов."
+  ],
+  "names": [
+    {
+      "id": "repo-76532420",
+      "name": "mdn/express-locallibrary-tutorial",
+      "role": "root"
+    },
+    {
+      "id": "repo-76532420-bdcc6a2a",
+      "name": "Служебная инфраструктура",
+      "role": "ci"
+    },
+    {
+      "id": "repo-76532420-98138992",
+      "name": "Контроллеры",
+      "role": "controller"
+    },
+    {
+      "id": "repo-76532420-8edcc26c",
+      "name": "Модели данных",
+      "role": "model"
+    },
+    {
+      "id": "repo-76532420-e22bc966",
+      "name": "Маршруты",
+      "role": "router"
+    },
+    {
+      "id": "repo-76532420-9f86d081",
+      "name": "Тесты",
+      "role": "test"
+    },
+    {
+      "id": "repo-76532420-74883614",
+      "name": "Представления",
+      "role": "view"
+    },
+    {
+      "id": "repo-76532420-efa1f375",
+      "name": "Статические ресурсы",
+      "role": "static"
+    },
+    {
+      "id": "pkg-76532420-d18f849b",
+      "name": "compression",
+      "role": "library"
+    },
+    {
+      "id": "pkg-76532420-0b8e9e99",
+      "name": "debug",
+      "role": "library"
+    },
+    {
+      "id": "pkg-76532420-008231aa",
+      "name": "express",
+      "role": "library"
+    },
+    {
+      "id": "pkg-76532420-84c857b5",
+      "name": "express-rate-limit",
+      "role": "library"
+    },
+    {
+      "id": "pkg-76532420-09ed64c3",
+      "name": "express-validator",
+      "role": "library"
+    },
+    {
+      "id": "pkg-76532420-11558486",
+      "name": "helmet",
+      "role": "library"
+    },
+    {
+      "id": "pkg-76532420-d65adb87",
+      "name": "http-errors",
+      "role": "library"
+    },
+    {
+      "id": "pkg-76532420-be9db2a3",
+      "name": "mongodb-memory-server",
+      "role": "library"
+    },
+    {
+      "id": "pkg-76532420-4e18123e",
+      "name": "mongoose",
+      "role": "library"
+    },
+    {
+      "id": "pkg-76532420-d2a1ba78",
+      "name": "morgan",
+      "role": "library"
+    },
+    {
+      "id": "pkg-76532420-09e46b0e",
+      "name": "pug",
+      "role": "library"
+    },
+    {
+      "id": "pkg-76532420-b3331092",
+      "name": "supertest",
+      "role": "library"
+    }
+  ],
+  "layoutWarning": null
+}

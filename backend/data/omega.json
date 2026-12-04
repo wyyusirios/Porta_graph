@@ -1,0 +1,864 @@
+{
+  "name": "Omega Max",
+  "description": "SaaS-платформа для управления Discord-серверами. Включает веб-дашборд, API и ботов для модерации, поддержки, жалоб, апелляций и экономики.",
+  "summary": "Дашборд получает JWT через Express и обращается к Spring. Spring хранит данные tenant в PostgreSQL и публикует команды ботам через RabbitMQ.",
+  "sourceDescription": "Контракты и примеры из документации Omega Max.",
+  "selectedNode": "api-spring",
+  "selectedCodeComponent": "dashboard",
+  "examples": [
+    "tenant_id",
+    "report.room.create",
+    "Discord OAuth"
+  ],
+  "runs": [
+    {
+      "id": 1,
+      "time": null
+    }
+  ],
+  "repositories": [
+    {
+      "id": "omega",
+      "type": "infra",
+      "stack": "MONOREPO",
+      "entryNode": "dashboard",
+      "description": "Монорепозиторий Omega Max. Дашборд, Express OAuth, основной Spring API и боты."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "dashboard",
+      "type": "frontend",
+      "stack": "TYPESCRIPT",
+      "x": 482,
+      "y": 28,
+      "description": "Веб-дашборд владельца и команд Moderator и Support. Рабочие маршруты привязаны к tenant.",
+      "path": "frontend/frontend-dashboard"
+    },
+    {
+      "id": "api-express",
+      "type": "service",
+      "stack": "NODE.JS",
+      "x": 262,
+      "y": 132,
+      "description": "Выполняет Discord OAuth, обновляет сведения о пользователе и серверах, выдаёт JWT.",
+      "path": "backend/api-express/src/server.js"
+    },
+    {
+      "id": "api-spring",
+      "type": "service",
+      "stack": "JAVA",
+      "x": 702,
+      "y": 132,
+      "description": "Обслуживает API платформы и команд, разрешает tenant по guildId и отправляет команды ботам.",
+      "path": "backend/api-spring"
+    },
+    {
+      "id": "discord",
+      "type": "external",
+      "stack": "HTTPS",
+      "x": 42,
+      "y": 132,
+      "description": "OAuth и Discord API, команды, роли, каналы и события серверов."
+    },
+    {
+      "id": "postgresql",
+      "type": "database",
+      "stack": "POSTGRESQL",
+      "x": 262,
+      "y": 240,
+      "description": "Хранит tenants, пользователей, JWT, данные модерации, поддержки и экономики."
+    },
+    {
+      "id": "redis",
+      "type": "database",
+      "stack": "REDIS",
+      "x": 922,
+      "y": 240,
+      "description": "Временные очереди, кеш и состояние процессов. Ключи привязаны к tenant."
+    },
+    {
+      "id": "rabbitmq",
+      "type": "topic",
+      "stack": "AMQP",
+      "x": 702,
+      "y": 240,
+      "description": "Маршрутизирует команды модерации, управления ролями, жалоб, поддержки и экономики."
+    },
+    {
+      "id": "bot-gate",
+      "type": "service",
+      "stack": "DISCORD.JS",
+      "x": 42,
+      "y": 348,
+      "description": "Обрабатывает вход участников и события Discord-сервера, синхронизирует роли.",
+      "path": "bot/discord-bot-gate"
+    },
+    {
+      "id": "bot-appeals",
+      "type": "service",
+      "stack": "DISCORD.JS",
+      "x": 262,
+      "y": 348,
+      "description": "Показывает форму апелляции в Discord и отправляет заявку в Spring.",
+      "path": "bot/discord-bot-appeals"
+    },
+    {
+      "id": "bot-report",
+      "type": "service",
+      "stack": "DISCORD.JS",
+      "x": 482,
+      "y": 348,
+      "description": "Обрабатывает /report и выполняет команды для комнат жалоб.",
+      "path": "bot/discord-bot-report"
+    },
+    {
+      "id": "bot-moderation",
+      "type": "service",
+      "stack": "DISCORD.JS",
+      "x": 702,
+      "y": 348,
+      "description": "Исполняет команды ban, mute и warn, полученные через RabbitMQ.",
+      "path": "bot/discord-bot-moderation"
+    },
+    {
+      "id": "bot-management",
+      "type": "service",
+      "stack": "DISCORD.JS",
+      "x": 922,
+      "y": 348,
+      "description": "Синхронизирует роли сотрудников по командам из очереди.",
+      "path": "bot/discord-bot-management"
+    },
+    {
+      "id": "ollama",
+      "type": "external",
+      "stack": "HTTP",
+      "x": 42,
+      "y": 468,
+      "description": "Локальная модель для потоковых ответов модуля AI Chat в Omega Max."
+    },
+    {
+      "id": "qdrant",
+      "type": "database",
+      "stack": "VECTOR",
+      "x": 262,
+      "y": 468,
+      "description": "Индекс базы знаний, который Spring использует для поиска контекста AI Chat."
+    },
+    {
+      "id": "radio-browser",
+      "type": "external",
+      "stack": "HTTPS",
+      "x": 482,
+      "y": 468,
+      "description": "Каталог радиостанций. Spring подбирает URL потока для проигрывателя."
+    },
+    {
+      "id": "bot-support",
+      "type": "service",
+      "stack": "DISCORD.JS",
+      "x": 702,
+      "y": 468,
+      "description": "Обрабатывает верификацию и меняет роли поддержки и ограничений.",
+      "path": "bot/discord-bot-support"
+    },
+    {
+      "id": "bot-economy",
+      "type": "service",
+      "stack": "DISCORD.JS",
+      "x": 922,
+      "y": 468,
+      "description": "Передаёт голосовые события и выполняет команды экономики.",
+      "path": "bot/discord-bot-economy"
+    },
+    {
+      "id": "telegram-panel",
+      "type": "service",
+      "stack": "TELEGRAM",
+      "x": 42,
+      "y": 576,
+      "description": "Telegram-бот со сводкой о состоянии инфраструктуры и сервисов.",
+      "path": "bot/telegram-bot-panel"
+    },
+    {
+      "id": "monitoring-api",
+      "type": "external",
+      "stack": "HTTP",
+      "x": 262,
+      "y": 576,
+      "description": "API мониторинга, из которого Telegram-бот получает сводку, метрики системы и список сервисов."
+    }
+  ],
+  "edges": [
+    {
+      "id": "dashboard:api-express",
+      "from": "dashboard",
+      "to": "api-express",
+      "type": "http",
+      "confidence": 1,
+      "showLabel": true,
+      "fromOffset": -34
+    },
+    {
+      "id": "dashboard:api-spring",
+      "from": "dashboard",
+      "to": "api-spring",
+      "type": "http",
+      "confidence": 1,
+      "showLabel": true,
+      "fromOffset": 34
+    },
+    {
+      "id": "api-express:discord",
+      "from": "api-express",
+      "to": "discord",
+      "type": "http",
+      "confidence": 1,
+      "showLabel": true
+    },
+    {
+      "id": "api-express:postgresql",
+      "from": "api-express",
+      "to": "postgresql",
+      "type": "data",
+      "confidence": 1,
+      "showLabel": true
+    },
+    {
+      "id": "api-spring:postgresql",
+      "from": "api-spring",
+      "to": "postgresql",
+      "type": "data",
+      "confidence": 1,
+      "showLabel": true,
+      "fromOffset": -44,
+      "toOffset": 45
+    },
+    {
+      "id": "api-spring:redis",
+      "from": "api-spring",
+      "to": "redis",
+      "type": "data",
+      "confidence": 1,
+      "showLabel": true,
+      "fromOffset": 44
+    },
+    {
+      "id": "api-spring:rabbitmq",
+      "from": "api-spring",
+      "to": "rabbitmq",
+      "type": "publish",
+      "confidence": 1,
+      "showLabel": true
+    },
+    {
+      "id": "bot-gate:api-spring",
+      "from": "bot-gate",
+      "to": "api-spring",
+      "type": "http",
+      "confidence": 1,
+      "showLabel": false,
+      "routeX": 444,
+      "toOffset": -65
+    },
+    {
+      "id": "bot-appeals:api-spring",
+      "from": "bot-appeals",
+      "to": "api-spring",
+      "type": "http",
+      "confidence": 1,
+      "showLabel": false,
+      "routeX": 672,
+      "toOffset": -30
+    },
+    {
+      "id": "rabbitmq:bot-report",
+      "from": "rabbitmq",
+      "to": "bot-report",
+      "type": "consume",
+      "confidence": 1,
+      "showLabel": false,
+      "fromOffset": -58
+    },
+    {
+      "id": "rabbitmq:bot-moderation",
+      "from": "rabbitmq",
+      "to": "bot-moderation",
+      "type": "consume",
+      "confidence": 1,
+      "showLabel": true
+    },
+    {
+      "id": "rabbitmq:bot-management",
+      "from": "rabbitmq",
+      "to": "bot-management",
+      "type": "consume",
+      "confidence": 1,
+      "showLabel": false,
+      "fromOffset": 60
+    },
+    {
+      "id": "rabbitmq:bot-support",
+      "from": "rabbitmq",
+      "to": "bot-support",
+      "type": "consume",
+      "confidence": 1,
+      "showLabel": false,
+      "fromOffset": -42,
+      "routeX": 680,
+      "toOffset": -45
+    },
+    {
+      "id": "rabbitmq:bot-economy",
+      "from": "rabbitmq",
+      "to": "bot-economy",
+      "type": "consume",
+      "confidence": 1,
+      "showLabel": false,
+      "fromOffset": 44,
+      "routeX": 1110,
+      "toOffset": 50
+    },
+    {
+      "id": "bot-economy:rabbitmq",
+      "from": "bot-economy",
+      "to": "rabbitmq",
+      "type": "publish",
+      "confidence": 1,
+      "showLabel": false,
+      "fromOffset": 70,
+      "routeX": 1130,
+      "toOffset": 70
+    },
+    {
+      "id": "api-spring:ollama",
+      "from": "api-spring",
+      "to": "ollama",
+      "type": "http",
+      "confidence": 1,
+      "showLabel": false,
+      "fromOffset": -68,
+      "routeX": 20,
+      "toOffset": -35
+    },
+    {
+      "id": "api-spring:qdrant",
+      "from": "api-spring",
+      "to": "qdrant",
+      "type": "data",
+      "confidence": 1,
+      "showLabel": false,
+      "fromOffset": -57,
+      "routeX": 458,
+      "toOffset": 40
+    },
+    {
+      "id": "api-spring:radio-browser",
+      "from": "api-spring",
+      "to": "radio-browser",
+      "type": "http",
+      "confidence": 1,
+      "showLabel": false,
+      "fromOffset": -51,
+      "routeX": 660,
+      "toOffset": 45
+    },
+    {
+      "id": "telegram-panel:monitoring-api",
+      "from": "telegram-panel",
+      "to": "monitoring-api",
+      "type": "http",
+      "confidence": 1,
+      "showLabel": true
+    }
+  ],
+  "centralComponents": [
+    [
+      "api-spring",
+      3
+    ],
+    [
+      "postgresql",
+      2
+    ],
+    [
+      "rabbitmq",
+      2
+    ],
+    [
+      "api-express",
+      1
+    ]
+  ],
+  "reports": [
+    {
+      "id": "tenant-id",
+      "node": "postgresql",
+      "severity": "critical",
+      "category": "Изоляция данных",
+      "title": "Чтение жалоб за пределами сервера Discord",
+      "location": "Spring API · ReportController → ReportService → PostgreSQL",
+      "description": "В моделируемом сценарии список жалоб фильтруется по серверу, а **загрузка отдельной карточки обходит этот фильтр**. Контроллер проверяет роль модератора на текущем сервере. Слой чтения при этом может вернуть запись, принадлежащую другому tenant.",
+      "impact": "Участники чужого сервера могут потерять конфиденциальность материалов жалобы. В карточке и истории могут отображаться имена участников, **внутренние комментарии команды и вложения**.",
+      "recommendation": "Переделать модуль жалоб так, чтобы ReportService передавал **подтверждённый контекст tenant во все операции чтения**. В репозитории использовать общую область выборки для карточек, списка и истории. Привязку вложений проверять в этом же слое.",
+      "conclusion": "До завершения переработки доступ к подробным карточкам стоит ограничить. После изменений просмотр записи и её вложений будет подчиняться **одной границе доступа**.",
+      "affected": [
+        "api-spring",
+        "dashboard",
+        "bot-report"
+      ],
+      "documentId": "storage"
+    },
+    {
+      "id": "jwt-contract",
+      "node": "api-express",
+      "severity": "critical",
+      "category": "Права доступа",
+      "title": "Снятая роль модератора продолжает действовать",
+      "location": "Express OAuth · реестр токенов PostgreSQL · проверка полномочий в Spring API",
+      "description": "В сценарии часть дашборда получает актуальную роль из Spring, а обработчик модерации принимает решение **по сохранённым полномочиям из сессии**. Когда администрация снимает роль, меню обновляется раньше, чем права в API.",
+      "impact": "Бывший модератор может сохранять доступ к внутренним материалам и административным действиям **до истечения сессии**. Задержка особенно чувствительна при отзыве доступа у сотрудника.",
+      "recommendation": "Оставить в Express выдачу токенов и подтверждение личности. Перенести решения о правах в **единый сервис авторизации Spring**, связанный с членством в tenant. Инвалидировать кеш полномочий при смене роли и проверять отзыв сессии на административных операциях.",
+      "conclusion": "У каждой административной операции будет единый источник сведений о правах. Снятие роли будет **одинаково применяться в дашборде и в API**.",
+      "affected": [
+        "dashboard",
+        "api-spring",
+        "postgresql"
+      ],
+      "documentId": "auth"
+    },
+    {
+      "id": "redis-report-scope",
+      "node": "redis",
+      "severity": "high",
+      "category": "Конфиденциальность",
+      "title": "Кеш жалоб может смешивать данные разных серверов",
+      "location": "Spring API · ReportService · временные записи pending и accepted в Redis",
+      "description": "Одна из веток восстановления состояния жалобы в учебном сценарии использует отдельную схему кеширования. В ней недостаточно контекста, чтобы **однозначно связать сохранённую запись с сервером Discord**.",
+      "impact": "Дежурный модератор может увидеть статус или **фрагмент карточки из другого tenant**. Кроме раскрытия данных это способно привести к ошибочному назначению ответственного.",
+      "recommendation": "Вынести кеш жалоб в отдельный модуль с **единым форматом ключей, который требует tenant** для каждого обращения. При чтении сверять принадлежность записи, а при потере кеша восстанавливать состояние из PostgreSQL по текущему tenant.",
+      "conclusion": "Redis останется временным хранилищем. История жалоб и их принадлежность серверу **будут определяться PostgreSQL**.",
+      "affected": [
+        "api-spring",
+        "bot-report",
+        "postgresql"
+      ],
+      "documentId": "storage"
+    },
+    {
+      "id": "report-routing",
+      "node": "rabbitmq",
+      "severity": "high",
+      "category": "Надёжность",
+      "title": "Статус жалобы расходится с состоянием комнаты Discord",
+      "location": "Spring API · ReportService · RabbitMQ · Discord Report Bot",
+      "description": "Учебный отчёт рассматривает ситуацию, когда сервис обновляет карточку и **отправляет команду на создание комнаты отдельными операциями**. При сбое между ними интерфейс показывает готовую комнату, хотя бот ещё не получил команду.",
+      "impact": "Команда поддержки не видит комнату и теряет время на ручное восстановление. Повторная доставка без учёта уже выполненной операции может породить **несколько комнат на одну жалобу**.",
+      "recommendation": "Сохранять изменение карточки и задание на отправку команды **в одной транзакции PostgreSQL**. Публиковать задания отдельным обработчиком. В боте хранить результат исполнения для каждого задания, а готовность комнаты показывать после подтверждения от Discord.",
+      "conclusion": "У жалобы появятся различимые состояния ожидания и исполнения. Повторная доставка команды **не будет дублировать работу бота**.",
+      "affected": [
+        "api-spring",
+        "bot-report",
+        "postgresql",
+        "dashboard"
+      ],
+      "documentId": "bot-commands"
+    },
+    {
+      "id": "support-dashboard-queries",
+      "node": "api-spring",
+      "severity": "medium",
+      "category": "Производительность",
+      "title": "Дашборд поддержки повторно загружает данные по каждому сотруднику",
+      "location": "Spring API · SupportTeamController · сводка команды поддержки",
+      "description": "В демонстрационном профиле сначала выбирается список сотрудников, затем **для каждой строки отдельно запрашиваются** статистика обращений, предупреждения и состояние профиля. Объём работы растёт вместе с размером команды, даже когда пользователь смотрит только первые строки.",
+      "impact": "На крупных серверах дашборд открывается медленнее. Во время одновременной работы нескольких модераторов **мелкие запросы занимают подключения**, которые нужны остальным разделам.",
+      "recommendation": "Вынести сборку сводки в отдельный сервис чтения. Выбирать страницу сотрудников заранее, **получать показатели одним пакетным запросом** и возвращать отдельную модель ответа для списка. Подробную историю загружать при открытии карточки.",
+      "conclusion": "Нагрузка на базу **будет зависеть от размера страницы**, а тяжёлые детали будут загружаться только при обращении к ним.",
+      "affected": [
+        "postgresql",
+        "dashboard"
+      ],
+      "documentId": "architecture"
+    },
+    {
+      "id": "monitoring-refresh",
+      "node": "telegram-panel",
+      "severity": "advice",
+      "category": "Наблюдаемость",
+      "title": "Показывать возраст данных в панели мониторинга",
+      "location": "Telegram Panel · клиент Monitoring API · сводка состояния",
+      "description": "При кратком отключении Monitoring API панели нужен понятный способ показать, насколько свежи доступные метрики. В демонстрационном сценарии зелёный статус опирается на последнюю успешную выборку, а **пользователь не видит время её получения**.",
+      "impact": "Дежурный может **принять устаревшую сводку за текущую** и пропустить момент, когда состояние сервиса перестало обновляться.",
+      "recommendation": "Добавить в модель ответа **время последнего успешного получения метрик**. Обновлять сводку общей фоновой задачей и показывать в Telegram отдельное состояние для устаревших показаний.",
+      "conclusion": "По сообщению панели будет видно, **когда получены показания** и можно ли по ним судить о текущем состоянии.",
+      "affected": [
+        "monitoring-api"
+      ],
+      "documentId": "operations"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "id": "dashboard-projects",
+      "repo": "dashboard",
+      "name": "Запросы дашборда",
+      "code": "GET /api/platform/me\nGET /api/platform/me/projects",
+      "documentId": "auth",
+      "dependsOn": "spring-projects"
+    },
+    {
+      "id": "spring-projects",
+      "repo": "api-spring",
+      "name": "PlatformController",
+      "code": "GET /api/platform/me\nGET /api/platform/me/projects",
+      "documentId": "auth",
+      "dependsOn": "jwt-registry"
+    },
+    {
+      "id": "express-oauth",
+      "repo": "api-express",
+      "name": "Контракт Discord OAuth",
+      "code": "GET /api/auth/discord/redirect\nGET /api/auth/discord/check\nGET /api/auth/discord/logout",
+      "documentId": "auth",
+      "dependsOn": "jwt-registry"
+    },
+    {
+      "id": "jwt-registry",
+      "repo": "postgresql",
+      "name": "Таблицы платформы",
+      "code": "platform.users\nplatform.user_discord_guilds\nplatform.tenants\ntokens.jwt_tokens",
+      "documentId": "storage"
+    },
+    {
+      "id": "redis-key",
+      "repo": "redis",
+      "name": "Формат ключа Redis",
+      "code": "tenant:{tenantId}:...",
+      "documentId": "storage"
+    },
+    {
+      "id": "report-routing",
+      "repo": "rabbitmq",
+      "name": "Маршрутизация комнат жалоб",
+      "code": "exchange: report.exchange\nqueue: report.room.queue\nrouting-key: report.room.create\ndelete-routing-key: report.room.delete\nmove-routing-key: report.room.move",
+      "documentId": "bot-commands"
+    },
+    {
+      "id": "report-room",
+      "repo": "bot-report",
+      "name": "Команды для комнат жалоб",
+      "code": "report.room.create\nreport.room.delete\nreport.room.move",
+      "documentId": "bot-commands",
+      "dependsOn": "report-routing"
+    },
+    {
+      "id": "bot-config",
+      "repo": "bot-gate",
+      "name": "Запрос конфигурации бота",
+      "code": "GET /api/bot/config/{guildId}/{moduleCode}",
+      "documentId": "guild-flows"
+    },
+    {
+      "id": "monitoring-endpoints",
+      "repo": "telegram-panel",
+      "name": "Запросы панели мониторинга",
+      "code": "GET /monitoring/overview\nGET /monitoring/system\nGET /monitoring/services",
+      "documentId": "operations"
+    }
+  ],
+  "documents": [
+    {
+      "id": "architecture",
+      "title": "Архитектура Omega Max",
+      "status": "approved",
+      "summary": "Карта монорепозитория и цепочка от веб-дашборда до Discord-ботов.",
+      "nodes": [
+        "dashboard",
+        "api-express",
+        "api-spring",
+        "rabbitmq"
+      ],
+      "sections": [
+        [
+          "Один сервер Discord — один tenant",
+          "У каждого tenant есть собственные участники, разрешения, конфигурация модулей и рабочие данные."
+        ],
+        [
+          "Команды и события",
+          "Spring отправляет команды через RabbitMQ. Боты выполняют их в Discord и передают события и состояние обратно в Spring."
+        ],
+        [
+          "Структура исходников",
+          "README.md перечисляет frontend/frontend-dashboard, backend/api-express, backend/api-spring и ботов в bot/. backend/api-spring-dev описан как рабочая копия Spring API."
+        ]
+      ]
+    },
+    {
+      "id": "auth",
+      "title": "Discord OAuth и вход в проект",
+      "status": "approved",
+      "summary": "Express обменивает OAuth-код на данные Discord и выдаёт JWT. Дашборд запрашивает доступные проекты у Spring.",
+      "nodes": [
+        "dashboard",
+        "api-express",
+        "api-spring",
+        "discord",
+        "postgresql"
+      ],
+      "sections": [
+        [
+          "Выдача токена",
+          "Express обновляет сведения о пользователе и его Discord-серверах в PostgreSQL, подписывает JWT и регистрирует его в tokens.jwt_tokens."
+        ],
+        [
+          "Запрос списка проектов",
+          "Дашборд вызывает GET /api/platform/me/projects. После выбора проекта пользователь переходит на маршруты /t/:tenantId/**."
+        ],
+        [
+          "Источники",
+          "frontend-dashboard.md, backend-express.md, backend-spring.md."
+        ]
+      ]
+    },
+    {
+      "id": "storage",
+      "title": "Изоляция данных в PostgreSQL и Redis",
+      "status": "approved",
+      "summary": "Долговечные рабочие данные хранятся в PostgreSQL, временное состояние и кеш — в Redis.",
+      "nodes": [
+        "api-spring",
+        "postgresql",
+        "redis"
+      ],
+      "sections": [
+        [
+          "PostgreSQL",
+          "Рабочие таблицы должны включать tenant_id в выборки и ограничения уникальности. Discord guild_id помогает найти tenant."
+        ],
+        [
+          "Redis",
+          "Временные ключи для tenant используют префикс tenant:{tenantId}:."
+        ],
+        [
+          "Источники",
+          "postgresql.md, redis.md, backend-spring-dev.md."
+        ]
+      ]
+    },
+    {
+      "id": "bot-commands",
+      "title": "Команды ботов через RabbitMQ",
+      "status": "approved",
+      "summary": "Spring публикует команды, а очереди разделяют потоки модерации, управления ролями, жалоб, поддержки и экономики.",
+      "nodes": [
+        "api-spring",
+        "rabbitmq",
+        "bot-report",
+        "bot-moderation",
+        "bot-management",
+        "bot-support",
+        "bot-economy"
+      ],
+      "sections": [
+        [
+          "Маршрутизация жалоб",
+          "Report bot слушает report.room.queue. Документация перечисляет отдельные routing keys для создания, перемещения и удаления комнат."
+        ],
+        [
+          "Контекст команды",
+          "Конверт команды содержит tenantId, guildId, botCode и type."
+        ],
+        [
+          "Источники",
+          "rabbitmq.md и документы ботов report, moderation, management, support и economy."
+        ]
+      ]
+    },
+    {
+      "id": "guild-flows",
+      "title": "Вход участников, апелляции и настройка сервера",
+      "status": "approved",
+      "summary": "Gate передаёт события гильдии, Appeals принимает заявки, Server Setup ведёт владельца через подготовку сервера.",
+      "nodes": [
+        "dashboard",
+        "bot-gate",
+        "bot-appeals",
+        "api-spring",
+        "discord"
+      ],
+      "sections": [
+        [
+          "События и заявки",
+          "Gate реагирует на события сервера Discord и управляет ролями новых участников. Appeals показывает форму заявки и отправляет её в Spring."
+        ],
+        [
+          "Настройка сервера",
+          "Владелец выбирает автоматический или ручной режим. Spring ведёт сессию настройки и принимает результат выполнения."
+        ],
+        [
+          "Источники",
+          "discord-bot-gate.md, discord-bot-appeals.md, server-setup.md."
+        ]
+      ]
+    },
+    {
+      "id": "optional-modules",
+      "title": "AI Chat и радио",
+      "status": "approved",
+      "summary": "Два модуля Omega Max используют внешние по отношению к Spring сервисы.",
+      "nodes": [
+        "dashboard",
+        "api-spring",
+        "ollama",
+        "qdrant",
+        "radio-browser"
+      ],
+      "sections": [
+        [
+          "AI Chat",
+          "Веб-клиент подключается к Spring по WebSocket. Spring ищет контекст в Qdrant и получает поток ответа из Ollama."
+        ],
+        [
+          "Радио",
+          "Spring выбирает поток через Radio Browser и отдаёт URL веб-проигрывателю."
+        ],
+        [
+          "Источники",
+          "ai-chat.md, radio.md."
+        ]
+      ]
+    },
+    {
+      "id": "operations",
+      "title": "Мониторинг и локальный запуск",
+      "status": "approved",
+      "summary": "Telegram-панель читает состояние инфраструктуры. Для локального запуска Omega нужны PostgreSQL, RabbitMQ и Redis.",
+      "nodes": [
+        "telegram-panel",
+        "monitoring-api",
+        "postgresql",
+        "redis",
+        "rabbitmq"
+      ],
+      "sections": [
+        [
+          "Мониторинг",
+          "Telegram-бот показывает сводку, метрики системы и состояние сервисов из Monitoring API."
+        ],
+        [
+          "Развёртывание",
+          "Документация указывает на отдельно поставляемый слой оркестрации. Для AI Chat нужны Qdrant и Ollama."
+        ],
+        [
+          "Источники",
+          "telegram-bot-panel.md, local-development.md, README.md."
+        ]
+      ]
+    }
+  ],
+  "reviewNotes": [
+    {
+      "title": "Развёртывание",
+      "description": "В документации проекта оркестрация поставляется отдельно. Для локального запуска нужны внешние PostgreSQL, RabbitMQ и Redis.",
+      "documentId": "operations"
+    },
+    {
+      "title": "Изоляция tenant",
+      "description": "При изменении Redis-ключей и таблиц нужно сохранить привязку к tenant, чтобы данные разных серверов не смешивались.",
+      "documentId": "storage"
+    }
+  ],
+  "stats": [
+    {
+      "label": "Репозитории",
+      "value": 1,
+      "unit": "монорепозиторий",
+      "accent": "service",
+      "segments": [
+        [
+          1,
+          "подключён",
+          "service"
+        ]
+      ]
+    },
+    {
+      "label": "Компоненты",
+      "value": 19,
+      "unit": "на карте",
+      "accent": "topic",
+      "segments": [
+        [
+          1,
+          "дашборд",
+          "frontend"
+        ],
+        [
+          10,
+          "сервисов и ботов",
+          "service"
+        ],
+        [
+          3,
+          "хранилища",
+          "database"
+        ],
+        [
+          1,
+          "брокер",
+          "topic"
+        ],
+        [
+          4,
+          "внешних API",
+          "external"
+        ]
+      ]
+    },
+    {
+      "label": "Связи",
+      "value": 19,
+      "unit": "по документации",
+      "accent": "paper",
+      "segments": [
+        [
+          8,
+          "API",
+          "fog"
+        ],
+        [
+          4,
+          "данные",
+          "database"
+        ],
+        [
+          7,
+          "события",
+          "topic"
+        ]
+      ]
+    },
+    {
+      "label": "Анализ",
+      "value": "Готов",
+      "unit": "снимок",
+      "accent": "ok",
+      "valueColor": "ok",
+      "segments": [
+        [
+          6,
+          "impact-отчётов",
+          "ember"
+        ],
+        [
+          7,
+          "разделов документации",
+          "ok"
+        ]
+      ]
+    }
+  ],
+  "impactIntro": "Демонстрационные отчёты ассистента по архитектуре Omega Max. Приоритет отражает возможные последствия каждого сценария."
+}

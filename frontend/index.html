@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ru" data-scroll-behavior="smooth">
+<head>
+<meta charSet="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preload" href="/landing/fonts/jetbrains-mono-cyrillic.woff2" as="font" crossorigin="anonymous" type="font/woff2"/>
+<link rel="preload" href="/landing/fonts/jetbrains-mono-latin.woff2" as="font" crossorigin="anonymous" type="font/woff2"/>
+<link rel="stylesheet" href="/landing/original.css" data-precedence="next"/>
+<link rel="preload" href="/landing/fonts/jetbrains-mono-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
+<link rel="preload" href="/landing/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
+<meta name="theme-color" content="#000000"/>
+<meta name="color-scheme" content="dark"/>
+<title>PortaGraph — архитектура, зависимости и риски проекта</title>
+<meta name="description" content="Архитектурный анализ публичных репозиториев: компоненты, зависимости, результаты проверок и AI-отчёты в едином проекте PortaGraph."/>
+<meta name="robots" content="index, follow"/>
+<meta property="og:title" content="Ваш код работает. Но понимаете ли вы всю систему?"/>
+<meta property="og:description" content="Исследуйте компоненты и зависимости нескольких репозиториев, результаты проверок и объяснения ИИ."/>
+<meta property="og:locale" content="ru_RU"/>
+<meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Ваш код работает. Но понимаете ли вы всю систему?"/>
+<meta name="twitter:description" content="Исследуйте компоненты и зависимости нескольких репозиториев, результаты проверок и объяснения ИИ."/>
+<link rel="icon" href="/landing/icon.svg" sizes="any" type="image/svg+xml"/>
+<link rel="stylesheet" href="/landing/integration.css"/>
+</head>
+<body>
+<div hidden="">
+<!--$-->
+<!--/$-->
+</div>
+<a class="skip-link" href="#main">Перейти к содержимому</a>
+<header class="site-header">
+<div class="nav-shell">
+<a class="brand" aria-label="PortaGraph — на главную" href="/">
+<svg class="" width="32" height="32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><path d="M32 8 8 22 32 36 56 22 32 8 M8 22H56 M32 8V56 M8 22V42L32 56 56 42V22" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><g fill="#fff"><circle cx="32" cy="8" r="3.5"/><circle cx="8" cy="22" r="3.5"/><circle cx="56" cy="22" r="3.5"/><circle cx="32" cy="22" r="3.5"/><circle cx="32" cy="36" r="3.5"/><circle cx="8" cy="42" r="3.5"/><circle cx="56" cy="42" r="3.5"/><circle cx="32" cy="56" r="3.5"/></g></svg>
+<span translate="no">PortaGraph</span>
+</a>
+<nav id="main-navigation" aria-label="Основная навигация" class="main-nav ">
+<a href="#problem">Проблема</a>
+<a href="#capabilities">Возможности</a>
+<a href="#how-it-works">Принцип работы</a>
+
+</nav>
+<a class="login-link" href="./app.html">Вход / Регистрация</a>
+<button class="menu-toggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-navigation">
+<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true">
+<line x1="4" x2="20" y1="12" y2="12">
+</line>
+<line x1="4" x2="20" y1="6" y2="6">
+</line>
+<line x1="4" x2="20" y1="18" y2="18">
+</line>
+</svg>
+</button>
+</div>
+</header>
+<main id="main">
+<section class="hero container" aria-labelledby="hero-title">
+<div class="hero-copy">
+<h1 id="hero-title">Ваш код работает.<br/> Но понимаете ли вы<br class="hero-break"/> всю систему?</h1>
+<p class="hero-description">PortaGraph — система архитектурного анализа программных проектов. Объединяйте публичные репозитории, исследуйте архитектуру и зависимости, оценивайте последствия изменений и открывайте отчёты с объяснениями ИИ. MVP: расширенный межрепозиторный аудит в разработке.</p>
+<a class="primary-button" href="#how-it-works">Как это работает <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</a>
+</div>
+<div class="hero-art" aria-hidden="true">
+<img class="hero-chevrons" src="/landing/arrow-field.svg" width="432" height="456" alt="" decoding="async"/>
+</div>
+</section>
+<section id="problem" class="section problem-section">
+<div class="container">
+<div class="section-heading split-heading" data-reveal="true">
+<div>
+<h2>Одна ошибка.<br/> <span class="risk-text">Тысячи последствий.</span>
+</h2>
+</div>
+<p>Современный проект — больше, чем набор файлов. За привычным поведением программы могут скрываться зависимости, риски и решения, о которых уже никто не помнит.</p>
+</div>
+<div class="problem-grid" data-reveal="true">
+<article class="problem-card">
+<h3>Скрытые уязвимости</h3>
+<p>Код может работать корректно и всё же содержать опасные конструкции. Не каждый риск проявляется заметной ошибкой.</p>
+</article>
+<article class="problem-card">
+<h3>Связи сложнее, чем кажется</h3>
+<p>Сервисы, модули и зависимости образуют цепочки. Изменение в одном месте может отразиться совсем в другом.</p>
+</article>
+<article class="problem-card">
+<h3>Причина за пределами симптома</h3>
+<p>Разработчики тратят время не только на исправление ошибки, но и на поиск того, с чего она началась.</p>
+</article>
+<article class="problem-card">
+<h3>Контекст теряется со временем</h3>
+<p>Устаревший код и неполная документация затрудняют понимание системы и делают её сопровождение сложнее.</p>
+</article>
+</div>
+</div>
+</section>
+<section id="research" class="section research-section">
+<div class="container">
+<div class="section-heading split-heading" data-reveal="true">
+<div>
+<h2>Уязвимости — не исключение.<br/> Это реальность.</h2>
+</div>
+<p>Утечки данных показывают цену рисков, которые остаются незамеченными. Отраслевые исследования помогают увидеть масштаб.</p>
+</div>
+<div class="research-grid" data-reveal="true">
+<article class="research-card">
+<div class="research-meta">
+<span>Первоначальное проникновение</span>
+<span>2026</span>
+</div>
+<div class="stat-visual">
+<strong>31%</strong>
+</div>
+<div class="percentage-bars" aria-hidden="true">
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="filled">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+<i class="">
+</i>
+</div>
+<h3>утечек данных начинались с эксплуатации уязвимостей</h3>
+<p>Доля утечек в исследовании Verizon DBIR 2026, где эксплуатация уязвимости стала первоначальным способом проникновения.</p>
+<a class="source-link" href="https://www.verizon.com/business/resources/reports/dbir/" target="_blank" rel="noreferrer">Verizon DBIR 2026 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true">
+<path d="M7 7h10v10">
+</path>
+<path d="M7 17 17 7">
+</path>
+</svg>
+<span class="sr-only"> <!-- -->— открыть источник в новой вкладке</span>
+</a>
+</article>
+<article class="research-card">
+<div class="research-meta">
+<span>Стоимость последствий</span>
+<span>2026</span>
+</div>
+<div class="stat-visual">
+<strong>$4,99<small>млн</small>
+</strong>
+</div>
+<h3>средняя глобальная стоимость утечки данных</h3>
+<p>Среднее значение для исследованной выборки IBM за 2026 год. Это стоимость утечки данных, а не отдельной ошибки в коде.</p>
+<a class="source-link" href="https://newsroom.ibm.com/2026-07-29-ibm-study-one-in-four-malicious-breaches-are-ai-enabled%2C-costing-companies-6-million-on-average" target="_blank" rel="noreferrer">IBM Cost of a Data Breach 2026<!-- --> <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true">
+<path d="M7 7h10v10">
+</path>
+<path d="M7 17 17 7">
+</path>
+</svg>
+<span class="sr-only"> <!-- -->— открыть источник в новой вкладке</span>
+</a>
+</article>
+</div>
+<div class="owasp-reference" data-reveal="true">
+<span class="owasp-symbol">
+<svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-check" aria-hidden="true">
+<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z">
+</path>
+<path d="m9 12 2 2 4-4">
+</path>
+</svg>
+</span>
+<div>
+<h3>OWASP Top 10:2025</h3>
+<p>Ключевые категории рисков безопасности веб-приложений: от нарушений контроля доступа до ошибок конфигурации.</p>
+</div>
+<a href="https://owasp.org/projects/top-ten/" target="_blank" rel="noreferrer">Изучить категории <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true">
+<path d="M7 7h10v10">
+</path>
+<path d="M7 17 17 7">
+</path>
+</svg>
+<span class="sr-only"> — открыть OWASP в новой вкладке</span>
+</a>
+</div>
+</div>
+</section>
+<section id="capabilities" class="section capabilities-section"><div class="container"><div class="section-heading centered-heading"><h2>Понимание системы.<br/>От структуры к решениям.</h2><p>Семь разделов для исследования архитектуры, проверки кода и работы с сохранёнными результатами.</p></div><div class="capability-grid"><article class="capability-card"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg><h3>Обзор</h3><p>Сводка компонентов, связей и результатов проверок в одном проекте.</p></article><article class="capability-card"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3v15h12 M18 3v9H6"/></svg><h3>Репозитории</h3><p>Подключайте несколько публичных GitHub-репозиториев по ссылкам. Анализ запускается после добавления.</p></article><article class="capability-card"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 3h6v6H9z M3 15h6v6H3z M15 15h6v6h-6z M12 9v3 M6 15v-3h12v3"/></svg><h3>Архитектурный граф</h3><p>Группы компонентов, наблюдаемые зависимости и два режима: по категориям и по критичности. Выбор узла открывает инспектор.</p></article><article class="capability-card"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 6v12 M18 6v12 M9 6h6l-3-3 M15 18H9l3 3 M3 6h6 M15 18h6"/></svg><h3>Изменения</h3><p>Исследуйте потенциально затронутые зависимости по графу. Сравнение коммитов и Git diff — в разработке.</p></article><article class="capability-card"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z M8 12l3 3 5-6"/></svg><h3>Безопасность</h3><p>Изучайте совпадения правил, секреты и известные уязвимости зависимостей. Глубокий аудит и межрепозиторная валидация — в разработке.</p></article><article class="capability-card"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 3h16v13H9l-5 5z M8 8h8 M8 12h5"/></svg><h3>ИИ-ассистент</h3><p>Задавайте вопросы по сохранённому контексту, открывайте документацию и отчёты с доказательствами. ИИ дополняет программные проверки.</p></article><article class="capability-card"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 5h12 M9 12h12 M9 19h12 M2 4l2 2 3-3 M2 11l2 2 3-3 M2 18l2 2 3-3"/></svg><h3>Проблемы и рекомендации</h3><p>Уникальные находки, приоритеты, доказательства и конкретные действия. От проблемы — к исходнику и компоненту системы.</p></article></div></div></section>
+<section id="architecture-demo" class="section architecture-demo"><div class="container">
+  <div class="section-heading"><h2>Одна архитектура. Два способа посмотреть.</h2><p>Переключите режим и выберите компонент, чтобы посмотреть его назначение и статус.</p></div>
+  <div class="demo-shell">
+    <div class="demo-toolbar"><span class="demo-caption">Интерактивный пример</span><div class="demo-mode" role="group" aria-label="Режим демонстрации"><button type="button" data-demo-mode="types" aria-pressed="true">По категориям</button><button type="button" data-demo-mode="risks" aria-pressed="false">По критичности</button></div></div>
+    <div class="demo-workspace" data-mode="types">
+      <div class="demo-map"><svg viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="demo-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#707070"/></marker><marker id="demo-arrow-selected" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#fff"/></marker></defs><g fill="none" marker-end="url(#demo-arrow)"><path data-demo-source="frontend" data-demo-target="api" d="M240 80H360"/><path data-demo-source="api" data-demo-target="database" d="M450 112V188"/><path data-demo-source="api" data-demo-target="auth" d="M400 112V150H150V188"/></g></svg>
+        <button data-demo-node="frontend" class="demo-node" aria-pressed="false">Frontend</button><button data-demo-node="api" class="demo-node" aria-pressed="false">API</button><button data-demo-node="auth" class="demo-node" aria-pressed="false">Авторизация</button><button data-demo-node="database" class="demo-node" aria-pressed="false">База данных</button>
+      </div>
+      <aside class="demo-inspector" aria-live="polite"><span class="demo-caption">О компоненте</span><h3>Выберите компонент</h3><p data-demo-placeholder>Нажмите на узел схемы, чтобы узнать о нём подробнее.</p><div data-demo-details hidden><h4>Назначение</h4><p data-demo-purpose></p><h4>Статус проверки</h4><p data-demo-status></p></div></aside>
+    </div>
+    <div class="demo-legend-wrap"><div class="demo-legend" data-demo-legend="types"><span><i style="background:#f472b6"></i>Интерфейс</span><span><i style="background:#38bdf8"></i>API</span><span><i style="background:#fb923c"></i>Авторизация</span><span><i style="background:#4ade80"></i>Данные</span></div><div class="demo-legend" data-demo-legend="risks" hidden><span><i style="background:#f87171"></i>Критический</span><span><i style="background:#fb923c"></i>Высокий</span><span><i style="background:#fbbf24"></i>Средний</span><span><i style="background:#4ade80"></i>Проверено</span><span><i style="background:#606060"></i>Нет данных</span></div></div>
+  </div>
+  <div class="demo-footer"><p>Интерактивный пример на демонстрационных данных.</p><a class="primary-button" href="app.html">Открыть PortaGraph →</a></div>
+</div></section>
+<section id="how-it-works" class="section workflow-section">
+<div class="container">
+<div class="section-heading">
+<h2>От ссылки на GitHub —<br/>к проекту на сайте.</h2>
+<p>Вся работа происходит в браузере. Репозитории подключает пользователь.</p>
+</div>
+<ol class="workflow-grid">
+<li>
+<div class="step-top">
+<span class="step-index">01</span>
+<div class="step-rule">
+</div>
+</div>
+<h3>Войдите и создайте проект</h3>
+<p>Зарегистрируйтесь или войдите в аккаунт. Создайте проект, в котором будете собирать репозитории.</p>
+</li>
+<li>
+<div class="step-top">
+<span class="step-index">02</span>
+<div class="step-rule">
+</div>
+</div>
+<h3>Добавьте все репозитории</h3>
+<p>По очереди вставьте ссылки на публичные репозитории GitHub. Укажите каждый репозиторий, который относится к вашей системе.</p>
+</li>
+<li>
+<div class="step-top">
+<span class="step-index">03</span>
+<div class="step-rule">
+</div>
+</div>
+<h3>Работайте с проектом</h3>
+<p>Сайт загружает исходники и строит схему. Изучайте найденные замечания, исходные файлы и связи между каталогами. Статические проверки не заменяют запуск тестов проекта.</p>
+</li>
+</ol>
+<div class="workflow-actions" id="why-web"><a class="primary-button" href="./app.html">Войти в PortaGraph →</a><p>Начните с одного публичного репозитория.</p></div>
+</div>
+</section>
+<section class="closing-section" aria-labelledby="closing-title">
+<div class="container closing-inner" data-reveal="true">
+<h2 id="closing-title">Код может быть сложным.<br/> Его понимание — не должно.</h2>
+<p>Архитектура, результаты проверок и объяснения ИИ — в одном рабочем пространстве.</p>
+
+</div>
+</section>
+</main>
+<!--$-->
+<!--/$-->
+<footer class="site-footer">
+<div class="container footer-main">
+<div>
+<a class="brand" aria-label="PortaGraph — на главную" href="/">
+<svg class="" width="32" height="32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><path d="M32 8 8 22 32 36 56 22 32 8 M8 22H56 M32 8V56 M8 22V42L32 56 56 42V22" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><g fill="#fff"><circle cx="32" cy="8" r="3.5"/><circle cx="8" cy="22" r="3.5"/><circle cx="56" cy="22" r="3.5"/><circle cx="32" cy="22" r="3.5"/><circle cx="32" cy="36" r="3.5"/><circle cx="8" cy="42" r="3.5"/><circle cx="56" cy="42" r="3.5"/><circle cx="32" cy="56" r="3.5"/></g></svg>
+<span translate="no">PortaGraph</span>
+</a>
+
+</div>
+<nav aria-label="Навигация в подвале">
+<a href="#problem">Проблема</a>
+<a href="#capabilities">Возможности</a>
+<a href="#how-it-works">Принцип работы</a>
+
+<a href="#research">Источники</a>
+</nav>
+</div>
+<div class="container footer-bottom">
+<span>© 2026 PortaGraph</span>
+
+</div>
+</footer>
+<script type="module" src="/src/landing.js">
+</script>
+</body>
+</html>

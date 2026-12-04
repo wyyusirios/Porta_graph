@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>PortaGraph – карта системы</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&amp;display=swap">
+<style>
+body{margin:0;background:#000000}
+a{color:#eeeeee}a:hover{color:#ffffff}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 900px; background: #000000; color: #eeeeee; font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.71">
+
+<nav aria-label="Навигация" style="flex: 1 1 232px; max-width: 232px; box-sizing: border-box; border-right: 1px solid #202020; padding: 16px 12px; display: flex; flex-direction: column; gap: 24px">
+<a href="#" style="display: flex; align-items: center; gap: 10px; padding: 4px 8px; color: #eeeeee; text-decoration: none; font-weight: 700">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M8 2 L14 13 L2 13 Z" fill="none" stroke="#eeeeee" stroke-width="1.5"></path></svg>
+<span>portagraph</span>
+</a>
+<a href="#" style="display: flex; flex-direction: column; padding: 10px 12px; background: #111111; border: 1px solid #202020; border-radius: 2px; color: #eeeeee; text-decoration: none">
+<span style="font-weight: 700">shopflow</span>
+<span style="font-size: 12px; color: #7e7e7e">роль: владелец</span>
+</a>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; color: #7e7e7e; padding: 0 12px 6px">ПРОЕКТ</span>
+<a href="#" style="padding: 6px 12px; color: #b4b4b4; text-decoration: none">обзор</a>
+<a href="#" style="padding: 6px 12px; color: #b4b4b4; text-decoration: none">репозитории</a>
+<a href="#" style="padding: 6px 12px; color: #b4b4b4; text-decoration: none">анализ</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; color: #7e7e7e; padding: 0 12px 6px">АРХИТЕКТУРА</span>
+<a href="#" aria-current="page" style="padding: 6px 10px; color: #eeeeee; text-decoration: none; background: #111111; border-left: 2px solid #da5c2c">карта системы</a>
+<a href="#" style="padding: 6px 12px 6px 28px; color: #b4b4b4; text-decoration: none">граф кода</a>
+<a href="#" style="padding: 6px 12px 6px 28px; color: #b4b4b4; text-decoration: none">исходный код</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; color: #7e7e7e; padding: 0 12px 6px">ИНСТРУМЕНТЫ</span>
+<a href="#" style="padding: 6px 12px; color: #b4b4b4; text-decoration: none">ассистент</a>
+<a href="#" style="padding: 6px 12px; color: #b4b4b4; text-decoration: none">impact analysis</a>
+<a href="#" style="padding: 6px 12px; color: #b4b4b4; text-decoration: none">документация</a>
+</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 4px; padding: 0 12px; font-size: 12px">
+<span style="color: #eeeeee">анастасия казанкова</span>
+<span style="color: #7e7e7e">демо-режим · v1.0</span>
+</div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="min-height: 56px; box-sizing: border-box; padding: 8px 24px; border-bottom: 1px solid #202020; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<span style="color: #7e7e7e">~/shopflow/<span style="color: #eeeeee">карта-системы</span></span>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px">
+<label style="display: flex; align-items: center; gap: 8px; color: #b4b4b4; min-height: 44px"><input type="checkbox" checked style="accent-color: #da5c2c; margin: 0">неуверенные связи</label>
+<label style="display: flex; align-items: center; gap: 8px; color: #b4b4b4; min-height: 44px"><input type="checkbox" checked style="accent-color: #da5c2c; margin: 0">общий код</label>
+</div>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; min-height: 0">
+<section aria-label="Холст карты" style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column">
+<div style="padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<label style="display: flex; align-items: center; gap: 8px; width: 320px; max-width: 100%; height: 40px; box-sizing: border-box; padding: 0 12px; background: #111111; border: 1px solid #202020; border-radius: 2px; color: #7e7e7e; font-size: 13px">&gt;<input type="search" placeholder="найти сервис, топик, базу" aria-label="Поиск по карте" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #eeeeee; font: inherit"></label>
+<span style="font-size: 12px; color: #7e7e7e">анализ #2 · 1 ч назад · 15 узлов · 22 связи</span>
+</div>
+
+<div style="flex: 1; overflow: auto; padding: 0 24px 16px">
+<div style="position: relative; width: 1140px; height: 640px">
+
+<svg role="img" aria-label="От web-frontend к api-gateway, HTTP" width="8" height="71" viewBox="0 0 8 71" preserveAspectRatio="none" style="position: absolute; left: 566px; top: 112px; width: 8px; height: 71px; overflow: visible; fill: none; stroke: #505050; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter"><defs><marker id="dc-arrow-head-filled-1" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#505050" stroke="none" style="stroke: none; fill: #505050; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 68" marker-end="url(#dc-arrow-head-filled-1)"></path></svg>
+
+<svg aria-hidden="true" width="8" height="36" viewBox="0 0 8 36" preserveAspectRatio="none" style="position: absolute; left: 537px; top: 232px; width: 8px; height: 36px; overflow: visible; fill: none; stroke: #505050; stroke-width: 1.5; stroke-linecap: square"><path d="M 4 0 L 4 36"></path></svg>
+<svg aria-hidden="true" width="411" height="8" viewBox="0 0 411 8" preserveAspectRatio="none" style="position: absolute; left: 130px; top: 264px; width: 411px; height: 8px; overflow: visible; fill: none; stroke: #505050; stroke-width: 1.5; stroke-linecap: square"><path d="M 0 4 L 411 4"></path></svg>
+<svg role="img" aria-label="От api-gateway к auth-service, HTTP" width="8" height="35" viewBox="0 0 8 35" preserveAspectRatio="none" style="position: absolute; left: 126px; top: 268px; width: 8px; height: 35px; overflow: visible; fill: none; stroke: #505050; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter"><defs><marker id="dc-arrow-head-filled-2" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#505050" stroke="none" style="stroke: none; fill: #505050; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 32" marker-end="url(#dc-arrow-head-filled-2)"></path></svg>
+
+<svg role="img" aria-label="От api-gateway к order-service, HTTP" width="8" height="71" viewBox="0 0 8 71" preserveAspectRatio="none" style="position: absolute; left: 566px; top: 232px; width: 8px; height: 71px; overflow: visible; fill: none; stroke: #eeeeee; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter"><defs><marker id="dc-arrow-head-filled-3" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#eeeeee" stroke="none" style="stroke: none; fill: #eeeeee; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 68" marker-end="url(#dc-arrow-head-filled-3)"></path></svg>
+
+<svg aria-hidden="true" width="8" height="36" viewBox="0 0 8 36" preserveAspectRatio="none" style="position: absolute; left: 595px; top: 232px; width: 8px; height: 36px; overflow: visible; fill: none; stroke: #505050; stroke-width: 1.5; stroke-linecap: square"><path d="M 4 0 L 4 36"></path></svg>
+<svg aria-hidden="true" width="411" height="8" viewBox="0 0 411 8" preserveAspectRatio="none" style="position: absolute; left: 599px; top: 264px; width: 411px; height: 8px; overflow: visible; fill: none; stroke: #505050; stroke-width: 1.5; stroke-linecap: square"><path d="M 0 4 L 411 4"></path></svg>
+<svg role="img" aria-label="От api-gateway к catalog-service, HTTP" width="8" height="35" viewBox="0 0 8 35" preserveAspectRatio="none" style="position: absolute; left: 1006px; top: 268px; width: 8px; height: 35px; overflow: visible; fill: none; stroke: #505050; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter"><defs><marker id="dc-arrow-head-filled-4" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#505050" stroke="none" style="stroke: none; fill: #505050; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 32" marker-end="url(#dc-arrow-head-filled-4)"></path></svg>
+
+<svg role="img" aria-label="От order-service к auth-service, HTTP" width="263" height="8" viewBox="0 0 263 8" preserveAspectRatio="none" style="position: absolute; left: 219px; top: 324px; width: 263px; height: 8px; overflow: visible; fill: none; stroke: #eeeeee; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter"><defs><marker id="dc-arrow-head-filled-5" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#eeeeee" stroke="none" style="stroke: none; fill: #eeeeee; fill: context-stroke"/></marker></defs><path d="M 263 4 L 3 4" marker-end="url(#dc-arrow-head-filled-5)"></path></svg>
+
+<svg role="img" aria-label="От order-service к catalog-service, HTTP" width="263" height="8" viewBox="0 0 263 8" preserveAspectRatio="none" style="position: absolute; left: 658px; top: 324px; width: 263px; height: 8px; overflow: visible; fill: none; stroke: #eeeeee; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter"><defs><marker id="dc-arrow-head-filled-6" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#eeeeee" stroke="none" style="stroke: none; fill: #eeeeee; fill: context-stroke"/></marker></defs><path d="M 0 4 L 260 4" marker-end="url(#dc-arrow-head-filled-6)"></path></svg>
+
+<svg role="img" aria-label="auth-service читает и пишет базу users" width="8" height="71" viewBox="0 0 8 71" preserveAspectRatio="none" style="position: absolute; left: 126px; top: 352px; width: 8px; height: 71px; overflow: visible; fill: none; stroke: #505050; stroke-width: 3; stroke-linecap: square; stroke-linejoin: miter"><defs><marker id="dc-arrow-head-filled-7" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#505050" stroke="none" style="stroke: none; fill: #505050; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 65" marker-end="url(#dc-arrow-head-filled-7)"></path></svg>
+
+<svg role="img" aria-label="catalog-service читает и пишет базу catalog" width="8" height="71" viewBox="0 0 8 71" preserveAspectRatio="none" style="position: absolute; left: 1006px; top: 352px; width: 8px; height: 71px; overflow: visible; fill: none; stroke: #505050; stroke-width: 3; stroke-linecap: square; stroke-linejoin: miter"><defs><marker id="dc-arrow-head-filled-8" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#505050" stroke="none" style="stroke: none; fill: #505050; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 65" marker-end="url(#dc-arrow-head-filled-8)"></path></svg>
+
+<svg role="img" aria-label="order-service публикует в топик orders.created" width="8" height="71" viewBox="0 0 8 71" preserveAspectRatio="none" style="position: absolute; left: 566px; top: 352px; width: 8px; height: 71px; overflow: visible; fill: none; stroke: #eeeeee; stroke-width: 1.5; stroke-dasharray: 6 4; stroke-linecap: butt; stroke-linejoin: miter"><defs><marker id="dc-arrow-head-filled-9" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#eeeeee" stroke="none" style="stroke: none; fill: #eeeeee; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 68" marker-end="url(#dc-arrow-head-filled-9)"></path></svg>
+
+<svg aria-hidden="true" width="8" height="36" viewBox="0 0 8 36" preserveAspectRatio="none" style="position: absolute; left: 537px; top: 352px; width: 8px; height: 36px; overflow: visible; fill: none; stroke: #eeeeee; stroke-width: 3; stroke-linecap: square"><path d="M 4 0 L 4 36"></path></svg>
+<svg aria-hidden="true" width="191" height="8" viewBox="0 0 191 8" preserveAspectRatio="none" style="position: absolute; left: 350px; top: 384px; width: 191px; height: 8px; overflow: visible; fill: none; stroke: #eeeeee; stroke-width: 3; stroke-linecap: square"><path d="M 0 4 L 191 4"></path></svg>
+<svg role="img" aria-label="order-service читает и пишет базу orders" width="8" height="35" viewBox="0 0 8 35" preserveAspectRatio="none" style="position: absolute; left: 346px; top: 388px; width: 8px; height: 35px; overflow: visible; fill: none; stroke: #eeeeee; stroke-width: 3; stroke-linecap: square; stroke-linejoin: miter"><defs><marker id="dc-arrow-head-filled-10" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#eeeeee" stroke="none" style="stroke: none; fill: #eeeeee; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 29" marker-end="url(#dc-arrow-head-filled-10)"></path></svg>
+
+<svg aria-hidden="true" width="8" height="36" viewBox="0 0 8 36" preserveAspectRatio="none" style="position: absolute; left: 595px; top: 352px; width: 8px; height: 36px; overflow: visible; fill: none; stroke: #eeeeee; stroke-width: 1.5; stroke-dasharray: 6 4"><path d="M 4 0 L 4 36"></path></svg>
+<svg aria-hidden="true" width="191" height="8" viewBox="0 0 191 8" preserveAspectRatio="none" style="position: absolute; left: 599px; top: 384px; width: 191px; height: 8px; overflow: visible; fill: none; stroke: #eeeeee; stroke-width: 1.5; stroke-dasharray: 6 4"><path d="M 0 4 L 191 4"></path></svg>
+<svg role="img" aria-label="order-service читает топик payments.completed" width="8" height="35" viewBox="0 0 8 35" preserveAspectRatio="none" style="position: absolute; left: 786px; top: 388px; width: 8px; height: 35px; overflow: visible; fill: none; stroke: #eeeeee; stroke-width: 1.5; stroke-dasharray: 6 4; stroke-linejoin: miter"><defs><marker id="dc-arrow-head-filled-11" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#eeeeee" stroke="none" style="stroke: none; fill: #eeeeee; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 32" marker-end="url(#dc-arrow-head-filled-11)"></path></svg>
+
+<svg aria-hidden="true" width="8" height="36" viewBox="0 0 8 36" preserveAspectRatio="none" style="position: absolute; left: 346px; top: 508px; width: 8px; height: 36px; overflow: visible; fill: none; stroke: #505050; stroke-width: 1.5; stroke-dasharray: 6 4"><path d="M 4 0 L 4 36"></path></svg>
+<svg aria-hidden="true" width="191" height="8" viewBox="0 0 191 8" preserveAspectRatio="none" style="position: absolute; left: 350px; top: 504px; width: 191px; height: 8px; overflow: visible; fill: none; stroke: #505050; stroke-width: 1.5; stroke-dasharray: 6 4"><path d="M 0 4 L 191 4"></path></svg>
+<svg role="img" aria-label="notification-svc читает топик orders.created" width="8" height="35" viewBox="0 0 8 35" preserveAspectRatio="none" style="position: absolute; left: 537px; top: 473px; width: 8px; height: 35px; overflow: visible; fill: none; stroke: #505050; stroke-width: 1.5; stroke-dasharray: 6 4; stroke-linejoin: miter"><defs><marker id="dc-arrow-head-filled-12" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#505050" stroke="none" style="stroke: none; fill: #505050; fill: context-stroke"/></marker></defs><path d="M 4 35 L 4 3" marker-end="url(#dc-arrow-head-filled-12)"></path></svg>
+
+<svg aria-hidden="true" width="8" height="36" viewBox="0 0 8 36" preserveAspectRatio="none" style="position: absolute; left: 757px; top: 508px; width: 8px; height: 36px; overflow: visible; fill: none; stroke: #505050; stroke-width: 1.5; stroke-dasharray: 6 4"><path d="M 4 0 L 4 36"></path></svg>
+<svg aria-hidden="true" width="162" height="8" viewBox="0 0 162 8" preserveAspectRatio="none" style="position: absolute; left: 599px; top: 504px; width: 162px; height: 8px; overflow: visible; fill: none; stroke: #505050; stroke-width: 1.5; stroke-dasharray: 6 4"><path d="M 0 4 L 162 4"></path></svg>
+<svg role="img" aria-label="billing-service читает топик orders.created" width="8" height="35" viewBox="0 0 8 35" preserveAspectRatio="none" style="position: absolute; left: 595px; top: 473px; width: 8px; height: 35px; overflow: visible; fill: none; stroke: #505050; stroke-width: 1.5; stroke-dasharray: 6 4; stroke-linejoin: miter"><defs><marker id="dc-arrow-head-filled-13" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#505050" stroke="none" style="stroke: none; fill: #505050; fill: context-stroke"/></marker></defs><path d="M 4 35 L 4 3" marker-end="url(#dc-arrow-head-filled-13)"></path></svg>
+
+<svg role="img" aria-label="billing-service публикует в топик payments.completed" width="8" height="71" viewBox="0 0 8 71" preserveAspectRatio="none" style="position: absolute; left: 815px; top: 473px; width: 8px; height: 71px; overflow: visible; fill: none; stroke: #505050; stroke-width: 1.5; stroke-dasharray: 6 4; stroke-linejoin: miter"><defs><marker id="dc-arrow-head-filled-14" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#505050" stroke="none" style="stroke: none; fill: #505050; fill: context-stroke"/></marker></defs><path d="M 4 71 L 4 3" marker-end="url(#dc-arrow-head-filled-14)"></path></svg>
+
+<svg role="img" aria-label="notification-svc вызывает api.mailgun.net" width="43" height="8" viewBox="0 0 43 8" preserveAspectRatio="none" style="position: absolute; left: 219px; top: 564px; width: 43px; height: 8px; overflow: visible; fill: none; stroke: #505050; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter"><defs><marker id="dc-arrow-head-filled-15" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#505050" stroke="none" style="stroke: none; fill: #505050; fill: context-stroke"/></marker></defs><path d="M 43 4 L 3 4" marker-end="url(#dc-arrow-head-filled-15)"></path></svg>
+
+<svg role="img" aria-label="billing-service вызывает api.yookassa.ru" width="43" height="8" viewBox="0 0 43 8" preserveAspectRatio="none" style="position: absolute; left: 878px; top: 564px; width: 43px; height: 8px; overflow: visible; fill: none; stroke: #505050; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter"><defs><marker id="dc-arrow-head-filled-16" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#505050" stroke="none" style="stroke: none; fill: #505050; fill: context-stroke"/></marker></defs><path d="M 0 4 L 40 4" marker-end="url(#dc-arrow-head-filled-16)"></path></svg>
+
+<div style="position: absolute; left: 482px; top: 64px; width: 176px; height: 48px; box-sizing: border-box; padding: 0 10px; display: flex; align-items: center; gap: 10px; background: #1c0614; border: 1px solid rgba(244, 114, 182, 0.45); border-radius: 2px; font-size: 12px; line-height: 16px; color: #eeeeee"><span style="flex: none; width: 10px; height: 10px; border-radius: 2px; background: #f472b6"></span><span><b>web-frontend</b><br><span style="color: #f9a8d4">FRONT · TS</span></span><span style="position: absolute; right: 6px; bottom: -10px; font-size: 11px; line-height: 16px; font-weight: 700; color: #4ade80; background: #04140b; border: 1px solid #4ade80; border-radius: 2px; padding: 0 5px; box-shadow: 0 0 6px rgba(74, 222, 128, 0.25)">100</span></div>
+<div style="position: absolute; left: 482px; top: 184px; width: 176px; height: 48px; box-sizing: border-box; padding: 0 10px; display: flex; align-items: center; gap: 10px; background: #06141d; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 2px; font-size: 12px; line-height: 16px; color: #eeeeee"><span style="flex: none; width: 10px; height: 10px; border-radius: 2px; background: #38bdf8"></span><span><b>api-gateway</b><br><span style="color: #7dd3fc">SVC · JAVA</span></span><span style="position: absolute; right: 6px; bottom: -10px; font-size: 11px; line-height: 16px; font-weight: 700; color: #4ade80; background: #04140b; border: 1px solid #4ade80; border-radius: 2px; padding: 0 5px; box-shadow: 0 0 6px rgba(74, 222, 128, 0.25)">90</span></div>
+<div style="position: absolute; left: 42px; top: 304px; width: 176px; height: 48px; box-sizing: border-box; padding: 0 10px; display: flex; align-items: center; gap: 10px; background: #06141d; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 2px; font-size: 12px; line-height: 16px; color: #eeeeee"><span style="flex: none; width: 10px; height: 10px; border-radius: 2px; background: #38bdf8"></span><span><b>auth-service</b><br><span style="color: #7dd3fc">SVC · JAVA</span></span><span style="position: absolute; right: 6px; bottom: -10px; font-size: 11px; line-height: 16px; font-weight: 700; color: #4ade80; background: #04140b; border: 1px solid #4ade80; border-radius: 2px; padding: 0 5px; box-shadow: 0 0 6px rgba(74, 222, 128, 0.25)">90</span></div>
+<div style="position: absolute; left: 482px; top: 304px; width: 176px; height: 48px; box-sizing: border-box; padding: 0 9px; display: flex; align-items: center; gap: 10px; background: #0a2230; border: 2px solid #38bdf8; border-radius: 2px; box-shadow: 0 0 12px rgba(56, 189, 248, 0.3); font-size: 12px; line-height: 16px; color: #ffffff"><span style="flex: none; width: 10px; height: 10px; border-radius: 2px; background: #38bdf8"></span><span><b>order-service</b><br><span style="color: #7dd3fc">SVC · JAVA</span></span><span style="position: absolute; right: 6px; bottom: -11px; font-size: 11px; line-height: 16px; font-weight: 700; color: #4ade80; background: #04140b; border: 1px solid #4ade80; border-radius: 2px; padding: 0 5px; box-shadow: 0 0 6px rgba(74, 222, 128, 0.25)">100</span></div>
+<div style="position: absolute; left: 922px; top: 304px; width: 176px; height: 48px; box-sizing: border-box; padding: 0 10px; display: flex; align-items: center; gap: 10px; background: #06141d; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 2px; font-size: 12px; line-height: 16px; color: #eeeeee"><span style="flex: none; width: 10px; height: 10px; border-radius: 2px; background: #38bdf8"></span><span><b>catalog-service</b><br><span style="color: #7dd3fc">SVC · PYTHON</span></span><span style="position: absolute; right: 6px; bottom: -10px; font-size: 11px; line-height: 16px; font-weight: 700; color: #4ade80; background: #04140b; border: 1px solid #4ade80; border-radius: 2px; padding: 0 5px; box-shadow: 0 0 6px rgba(74, 222, 128, 0.25)">90</span></div>
+<div style="position: absolute; left: 42px; top: 424px; width: 176px; height: 48px; box-sizing: border-box; padding: 0 10px; display: flex; align-items: center; gap: 10px; background: #05170f; border: 1px solid rgba(74, 222, 128, 0.4); border-radius: 2px; font-size: 12px; line-height: 16px; color: #eeeeee"><span style="flex: none; width: 10px; height: 10px; border-radius: 50%; background: #4ade80"></span><span style="flex: 1"><b>users</b><br><span style="color: #86efac">DB · POSTGRES</span></span><span style="font-size: 11px; color: #b4b4b4">1</span></div>
+<div style="position: absolute; left: 262px; top: 424px; width: 176px; height: 48px; box-sizing: border-box; padding: 0 10px; display: flex; align-items: center; gap: 10px; background: #05170f; border: 1px solid rgba(74, 222, 128, 0.4); border-radius: 2px; font-size: 12px; line-height: 16px; color: #eeeeee"><span style="flex: none; width: 10px; height: 10px; border-radius: 50%; background: #4ade80"></span><span style="flex: 1"><b>orders</b><br><span style="color: #86efac">DB · POSTGRES</span></span><span style="font-size: 11px; color: #b4b4b4">1</span></div>
+<div style="position: absolute; left: 482px; top: 424px; width: 176px; height: 48px; box-sizing: border-box; padding: 0 10px; display: flex; align-items: center; gap: 10px; background: #120c22; border: 1px dashed rgba(167, 139, 250, 0.55); border-radius: 2px; font-size: 12px; line-height: 16px; color: #eeeeee"><span style="flex: none; width: 9px; height: 9px; transform: rotate(45deg); background: #a78bfa"></span><span style="flex: 1"><b>orders.created</b><br><span style="color: #c4b5fd">TOPIC · KAFKA</span></span><span style="font-size: 11px; color: #b4b4b4">3</span></div>
+<div style="position: absolute; left: 702px; top: 424px; width: 176px; height: 48px; box-sizing: border-box; padding: 0 10px; display: flex; align-items: center; gap: 10px; background: #120c22; border: 1px dashed rgba(167, 139, 250, 0.55); border-radius: 2px; font-size: 12px; line-height: 16px; color: #eeeeee"><span style="flex: none; width: 9px; height: 9px; transform: rotate(45deg); background: #a78bfa"></span><span style="flex: 1"><b>payments.done</b><br><span style="color: #c4b5fd">TOPIC · KAFKA</span></span><span style="font-size: 11px; color: #b4b4b4">2</span></div>
+<div style="position: absolute; left: 922px; top: 424px; width: 176px; height: 48px; box-sizing: border-box; padding: 0 10px; display: flex; align-items: center; gap: 10px; background: #05170f; border: 1px solid rgba(74, 222, 128, 0.4); border-radius: 2px; font-size: 12px; line-height: 16px; color: #eeeeee"><span style="flex: none; width: 10px; height: 10px; border-radius: 50%; background: #4ade80"></span><span style="flex: 1"><b>catalog</b><br><span style="color: #86efac">DB · POSTGRES</span></span><span style="font-size: 11px; color: #b4b4b4">1</span></div>
+<div style="position: absolute; left: 42px; top: 544px; width: 176px; height: 48px; box-sizing: border-box; padding: 0 10px; display: flex; align-items: center; gap: 10px; background: #1c0f05; border: 1px dotted rgba(251, 146, 60, 0.55); border-radius: 2px; font-size: 12px; line-height: 16px; color: #eeeeee"><span style="flex: none; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid #fb923c"></span><span style="flex: 1"><b>api.mailgun.net</b><br><span style="color: #fdba74">EXT · HTTPS</span></span><span style="font-size: 11px; color: #b4b4b4">1</span></div>
+<div style="position: absolute; left: 262px; top: 544px; width: 176px; height: 48px; box-sizing: border-box; padding: 0 10px; display: flex; align-items: center; gap: 10px; background: #06141d; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 2px; font-size: 12px; line-height: 16px; color: #eeeeee"><span style="flex: none; width: 10px; height: 10px; border-radius: 2px; background: #38bdf8"></span><span><b>notification-svc</b><br><span style="color: #7dd3fc">SVC · PYTHON</span></span><span style="position: absolute; right: 6px; bottom: -10px; font-size: 11px; line-height: 16px; font-weight: 700; color: #fbbf24; background: #1a1203; border: 1px solid #fbbf24; border-radius: 2px; padding: 0 5px; box-shadow: 0 0 6px rgba(251, 191, 36, 0.25)">70 ▲</span></div>
+<div style="position: absolute; left: 702px; top: 544px; width: 176px; height: 48px; box-sizing: border-box; padding: 0 10px; display: flex; align-items: center; gap: 10px; background: #06141d; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 2px; font-size: 12px; line-height: 16px; color: #eeeeee"><span style="flex: none; width: 10px; height: 10px; border-radius: 2px; background: #38bdf8"></span><span><b>billing-service</b><br><span style="color: #7dd3fc">SVC · KOTLIN</span></span><span style="position: absolute; right: 6px; bottom: -10px; font-size: 11px; line-height: 16px; font-weight: 700; color: #f87171; background: #1d0707; border: 1px solid #f87171; border-radius: 2px; padding: 0 5px; box-shadow: 0 0 6px rgba(248, 113, 113, 0.25)">45 ✕</span></div>
+<div style="position: absolute; left: 922px; top: 544px; width: 176px; height: 48px; box-sizing: border-box; padding: 0 10px; display: flex; align-items: center; gap: 10px; background: #1c0f05; border: 1px dotted rgba(251, 146, 60, 0.55); border-radius: 2px; font-size: 12px; line-height: 16px; color: #eeeeee"><span style="flex: none; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid #fb923c"></span><span style="flex: 1"><b>api.yookassa.ru</b><br><span style="color: #fdba74">EXT · HTTPS</span></span><span style="font-size: 11px; color: #b4b4b4">1</span></div>
+
+<div style="position: absolute; left: 582px; top: 256px; width: 88px; font-size: 11px; line-height: 16px; color: #b4b4b4">HTTP 0.90</div>
+<div style="position: absolute; left: 306px; top: 300px; width: 88px; text-align: center; font-size: 11px; line-height: 16px; color: #b4b4b4">HTTP 0.90</div>
+<div style="position: absolute; left: 746px; top: 300px; width: 88px; text-align: center; font-size: 11px; line-height: 16px; color: #b4b4b4">HTTP 0.90</div>
+<div style="position: absolute; left: 385px; top: 400px; width: 120px; text-align: center; font-size: 11px; line-height: 16px; color: #b4b4b4">данные 0.85</div>
+<div style="position: absolute; left: 634px; top: 400px; width: 120px; text-align: center; font-size: 11px; line-height: 16px; color: #b4b4b4">читает 0.90</div>
+</div>
+</div>
+
+<div style="margin: 0 24px 16px; padding: 10px 16px; border: 1px solid #202020; border-radius: 2px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; font-size: 12px; color: #b4b4b4">
+<span style="color: #38bdf8">■ сервис</span><span style="color: #f472b6">■ фронтенд</span><span style="color: #4ade80">● база данных</span><span style="color: #a78bfa">◆ топик</span><span style="color: #fb923c">▲ внешняя система</span>
+<span>── http</span><span>━━ данные</span><span>╌╌ события</span><span>·· уверенность &lt; 0,7</span>
+<span>здоровье: <b style="color: #4ade80">90</b> хорошо · <b style="color: #fbbf24">70 ▲</b> внимание · <b style="color: #f87171">45 ✕</b> плохо</span>
+</div>
+</section>
+
+<aside aria-label="Выбранный компонент" style="flex: 1 1 320px; max-width: 360px; box-sizing: border-box; border-left: 1px solid #202020; background: #111111; padding: 24px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #7e7e7e">СЕРВИС · УВЕРЕННОСТЬ 0.95</span>
+<h1 style="margin: 0; font-size: 24px; line-height: 1.33; font-weight: 700">order-service</h1>
+<span style="font-size: 12px; color: #7e7e7e">order-service/src/main/java/…</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<a href="#" style="display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; padding: 0 16px; background: #da5c2c; color: #eeeeee; border-radius: 2px; text-decoration: none; font-weight: 700">impact →</a>
+<a href="#" style="display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; padding: 0 16px; border: 1px solid #3a3a3a; color: #eeeeee; border-radius: 2px; text-decoration: none">код →</a>
+<button type="button" style="min-height: 44px; padding: 0 16px; background: transparent; border: 1px solid #3a3a3a; color: #eeeeee; border-radius: 2px; font: inherit; cursor: pointer">подтвердить</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #7e7e7e">ЗДОРОВЬЕ</span>
+<span style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap"><span style="font-size: 32px; line-height: 1.25; font-weight: 700; color: #4ade80; text-shadow: 0 0 12px rgba(74, 222, 128, 0.55)">100</span><span style="font-size: 14px; color: #7e7e7e">/ 100</span><span style="font-size: 12px; line-height: 18px; font-weight: 700; color: #4ade80; background: #04140b; border: 1px solid #4ade80; border-radius: 2px; padding: 0 6px; box-shadow: 0 0 8px rgba(74, 222, 128, 0.3)">✓ хорошо</span></span>
+<span style="font-size: 13px; color: #b4b4b4">проблем не найдено</span>
+<div aria-label="шкала здоровья" style="display: flex; gap: 3px; margin-top: 4px">
+<div style="flex: 50; display: flex; flex-direction: column; gap: 6px"><div style="height: 6px; background: rgba(248, 113, 113, 0.25); border-radius: 1px"></div><span style="font-size: 11px; line-height: 14px; color: #7e7e7e">плохо<br>0–49</span></div>
+<div style="flex: 30; display: flex; flex-direction: column; gap: 6px"><div style="height: 6px; background: rgba(251, 191, 36, 0.25); border-radius: 1px"></div><span style="font-size: 11px; line-height: 14px; color: #7e7e7e">внимание<br>50–79</span></div>
+<div style="flex: 20; display: flex; flex-direction: column; gap: 6px"><div style="height: 6px; background: #4ade80; border-radius: 1px; box-shadow: 0 0 8px rgba(74, 222, 128, 0.5)"></div><span style="font-size: 11px; line-height: 14px; color: #4ade80; font-weight: 700">хорошо<br>80–100</span></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #7e7e7e">НАЗНАЧЕНИЕ</span>
+<p style="margin: 0; color: #b4b4b4">Оформление заказов и управление их жизненным циклом. Проверяет пользователя в auth-service, цены — в catalog-service.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #7e7e7e">ЗАВИСИТ ОТ · 5</span>
+<div style="display: flex; flex-direction: column; border-top: 1px solid #202020; font-size: 13px">
+<div style="display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #202020"><span>→ auth-service</span><span style="color: #7e7e7e">http 0.90</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #202020"><span>→ catalog-service</span><span style="color: #7e7e7e">http 0.90</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #202020"><span>→ orders</span><span style="color: #7e7e7e">данные 0.85</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #202020"><span>→ orders.created</span><span style="color: #7e7e7e">публикует 0.90</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #202020"><span>→ payments.done</span><span style="color: #7e7e7e">читает 0.90</span></div>
+</div>
+<span style="font-size: 12px; color: #7e7e7e">AuthClient.java:11 › RestClient.create("http://auth-service:8080")</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #7e7e7e">ЗАВИСЯТ ОТ НЕГО · 1</span>
+<div style="display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid #202020; border-bottom: 1px solid #202020; font-size: 13px"><span>← api-gateway</span><span style="color: #7e7e7e">http 0.90</span></div>
+</div>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

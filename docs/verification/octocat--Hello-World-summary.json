@@ -1,0 +1,33 @@
+{
+  "repository": "octocat/Hello-World",
+  "commitSha": "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d",
+  "coverage": {
+    "treeFilesSeen": 1,
+    "eligibleFiles": 1,
+    "filesRead": 1,
+    "filesSkipped": 0,
+    "filesSentToAi": 0,
+    "treeTruncated": false,
+    "samplingLimited": false
+  },
+  "ai": {
+    "status": "disabled",
+    "requestedModel": "openrouter/free",
+    "actualModel": null
+  },
+  "nodes": 1,
+  "edges": 0,
+  "visibleNodes": 1,
+  "visibleEdges": 0,
+  "aggregatedPackages": 0,
+  "reports": 2,
+  "warnings": [],
+  "names": [
+    {
+      "id": "repo-1296269",
+      "name": "octocat/Hello-World",
+      "role": "root"
+    }
+  ],
+  "layoutWarning": null
+}
