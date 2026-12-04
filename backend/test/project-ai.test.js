@@ -60,3 +60,23 @@ test('historical document retries its own saved context without changing latest 
   assert.equal(result.project.reportDocuments[0].revisions.length,1)
   assert.deepEqual(result.project.reportDocuments[0].verification,run.verification)
 })
+
+
+test('assistant persists running and completed requests and sends only the selected dialogue history',async t=>{
+ process.env.NVIDIA_API_KEY='test-dialog-key';process.env.NVIDIA_MODEL='test/model'
+ const p={id:'dialogue',ownerId:'owner',kind:'real',name:'test',repositories:[repository],snapshot:fixture(),runs:[{id:1}]};projectRepository.save(p)
+ const contexts=[]
+ t.mock.method(globalThis,'fetch',async(url,options)=>{
+   assert.equal(projectRepository.findByOwnerAndId('owner',p.id).assistantJob.status,'running')
+   contexts.push(JSON.parse(JSON.parse(options.body).messages[1].content));return completion()
+ })
+ await aiAction({id:'owner'},p.id,'Отвечай кратко',undefined,'dialog-a')
+ assert.equal(projectRepository.findByOwnerAndId('owner',p.id).assistantJob.status,'completed')
+ await aiAction({id:'owner'},p.id,'А как проверить?',undefined,'dialog-a')
+ assert.equal(contexts[1].conversation[0].question,'Отвечай кратко')
+ await aiAction({id:'owner'},p.id,'Другой вопрос',undefined,'dialog-b')
+ assert.deepEqual(contexts[2].conversation,[])
+ const saved=projectRepository.findByOwnerAndId('owner',p.id)
+ assert.equal(saved.conversations.length,3);assert.equal(saved.conversations[0].dialogId,'dialog-a');assert.ok(saved.conversations[0].id)
+ await assert.rejects(aiAction({id:'stranger'},p.id,'Вопрос',undefined,'dialog-a'),{status:404})
+})

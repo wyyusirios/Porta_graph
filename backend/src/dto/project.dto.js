@@ -36,6 +36,7 @@ export function projectDetailsDto(details) {
       ...analysisHistoryDto(details),
       ...confirmationDto(details),
       analysisJob: details.project.analysisJob ? { ...details.project.analysisJob, status: ['running', 'queued'].includes(details.project.analysisJob.status) && details.project.analysisJob.processId !== process.pid ? 'interrupted' : details.project.analysisJob.status } : null,
+      assistantJob: details.project.assistantJob ? {id:details.project.assistantJob.id,question:details.project.assistantJob.question,dialogId:details.project.assistantJob.dialogId,runId:details.project.assistantJob.runId,time:details.project.assistantJob.time,error:details.project.assistantJob.error,status:details.project.assistantJob.status==='running'&&details.project.assistantJob.processId!==process.pid?'interrupted':details.project.assistantJob.status}:null,
       conversations: details.project.conversations ?? [],
       reportDocuments: [...(details.project.reportDocuments??[]).map(d=>({...d,canRetryAI:Boolean(d.aiContext)||d.runId===details.project.runs[0]?.id})),...details.project.runs.filter(r=>!details.project.reportDocuments?.some(d=>d.runId===r.id)).map(r=>({...reportDocument({name:details.project.name,nodes:[],edges:[],repositories:[],meta:{warnings:['Архитектурный снимок старого запуска не сохранён.']}},r),canRetryAI:false}))],
     },

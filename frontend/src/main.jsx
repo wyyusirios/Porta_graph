@@ -1,3 +1,4 @@
+import { activeProject, readRoute, subscribeNavigation, initializeNavigation } from './navigation.js'
 import { StrictMode, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Layout } from './components/Layout.jsx'
@@ -34,20 +35,13 @@ const pageTitles = {
 
 import { formatAge } from './formatAge.js'
 
-function subscribeToHash(update) {
-  window.addEventListener('hashchange', update)
-  return () => window.removeEventListener('hashchange', update)
-}
-
-function readHash() {
-  return window.location.hash.replace(/^#\/?/, '')
-}
+initializeNavigation()
 
 function App() {
   const session = useLoad('session')
   const [sessionUser, setSessionUser] = useState()
   const user = sessionUser === undefined ? session.data?.user : sessionUser
-  const projectId = new URLSearchParams(window.location.search).get('project')
+  const projectId = useSyncExternalStore(subscribeNavigation, activeProject)
 
   useEffect(() => {
     const expire = () => setSessionUser(null)
@@ -74,7 +68,7 @@ function ProjectPage({ projectId, user }) {
   const [analysisResult, setAnalysisResult] = useState(null)
   const data = analysisResult ?? loadedData
   const reports = useMemo(()=>unifiedReports(data?.snapshot?.reports),[data?.snapshot?.reports])
-  const hash = useSyncExternalStore(subscribeToHash, readHash)
+  const hash = useSyncExternalStore(subscribeNavigation, readRoute)
 
   useEffect(() => {
     if (!['queued', 'running'].includes(data?.project?.analysisJob?.status)) return
@@ -116,7 +110,7 @@ function ProjectPage({ projectId, user }) {
 function Workspace({ project, user, endpoint, onAnalyzed, onProjectUpdated }) {
   const snapshot = useWorkspaceData()
   const { selectedNode, replayable } = snapshot
-  const hash = useSyncExternalStore(subscribeToHash, readHash)
+  const hash = useSyncExternalStore(subscribeNavigation, readRoute)
   const [page, item, fileId, detailId] = (hash || 'overview').split('/')
   const title = Object.hasOwn(pageTitles, page) ? pageTitles[page] : 'страница-не-найдена'
   const [confirmed, setConfirmed] = useState(() => new Set(project.confirmed))
@@ -198,7 +192,7 @@ function Workspace({ project, user, endpoint, onAnalyzed, onProjectUpdated }) {
     case 'analysis': content = <Analysis runs={runs} pending={checking} job={project.analysisJob} item={item} />; break
     case 'findings': content = <Impact findingsOnly item={item==='document'?detailId:item==='run'?detailId:item} documentId={item==='document'?fileId:null} runId={item==='run'?fileId:null} runs={runs}/>; break
     case 'impact': content = item==='document'?<FullReport id={fileId}/>:<Impact findingsOnly={item==='findings'} item={item==='run'?detailId:item==='findings'?null:item} runId={item==='run'?fileId:null} runs={runs} />; break
-    case 'assistant': content = <Assistant endpoint={endpoint} conversations={project.conversations} context={item ? snapshot.nodesById.get(item)?.name ?? snapshot.reports.find(r => r.id === item)?.title : null} explanation={item?explanationContext(snapshot,item,detailId):null} autoExplain={fileId==='explain'} contextId={item} />; break
+    case 'assistant': content = <Assistant endpoint={endpoint} conversations={project.conversations} assistantJob={project.assistantJob} context={item ? snapshot.nodesById.get(item)?.name ?? snapshot.reports.find(r => r.id === item)?.title : null} explanation={item?explanationContext(snapshot,item,detailId):null} autoExplain={fileId==='explain'} contextId={item} />; break
     case 'security': content = <Security runs={runs} job={project.analysisJob} onAudit={async()=>{try{onAnalyzed(await api(`${endpoint}/analysis`,{background:true,mode:"SECURITY"}))}catch(error){setError(error.message)}}} />; break
     case 'changes': content = <Changes item={item} />; break
     case 'docs': content = <Documentation item={item} />; break

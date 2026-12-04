@@ -1,3 +1,4 @@
+import { activeProject } from '../navigation.js'
 import { useEffect, useMemo, useState } from 'react'
 import { relationLabels } from '../data.js'
 import { HealthDetails } from '../components/Health.jsx'
@@ -62,7 +63,7 @@ export function MapFilters({ showWeak, onToggleWeak }) {
 export function SystemMap({ selectedId, showWeak = true, confirmed, onConfirm, analysis, analysisAge }) {
   const snapshot = useWorkspaceData()
   const graph = useMemo(() => normalizeGraph(snapshot), [snapshot.nodes, snapshot.edges])
-  const preferenceKey=graphStateKey(new URLSearchParams(window.location.search).get('project')??'local','map-controls',JSON.stringify(snapshot.commits??snapshot.meta?.commitSha??''))
+  const preferenceKey=graphStateKey(activeProject()??'local','map-controls',JSON.stringify(snapshot.commits??snapshot.meta?.commitSha??''))
   const [preferences]=useState(()=>{try{const p=JSON.parse(window.localStorage.getItem(preferenceKey));return p&&typeof p==='object'?p:{}}catch{return {}}})
   const [libraries, setLibraries] = useState(['all','grouped','hidden'].includes(preferences.libraries)?preferences.libraries:snapshot.kind === 'source' || snapshot.meta?.kind === 'real' ? 'grouped' : 'all')
   const [service, setService] = useState(preferences.service===true)

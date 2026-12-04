@@ -7,7 +7,7 @@ import { HttpError } from '../http/http-error.js'
 import { redact } from '../analysis/file-selection.js'
 import { saveReportDocument } from '../analysis/report-document.js'
 const busy = new Set()
-export async function aiAction(user, projectId, question, runId) {
+export async function aiAction(user, projectId, question, runId, dialogId = 'legacy') {
   const { project, snapshot:liveSnapshot } = getProject(user, projectId)
   const historical=runId!==undefined && String(runId)!==String(project.runs[0]?.id)?project.reportDocuments?.find(d=>String(d.runId)===String(runId)):null
   if(runId!==undefined && String(runId)!==String(project.runs[0]?.id) && !historical?.aiContext)throw new HttpError(409,"Контекст старого отчёта не сохранён. Доступен сохранённый результат.")
@@ -15,18 +15,23 @@ export async function aiAction(user, projectId, question, runId) {
   if (!snapshot?.meta || !project.repositories?.length) throw new HttpError(409, 'Сначала выполните анализ исходников.')
   if (busy.has(projectId) || ['queued','running'].includes(project.analysisJob?.status) && project.analysisJob.processId === process.pid) throw new HttpError(409, 'Дождитесь завершения текущего анализа.')
   if (question !== undefined && (typeof question !== 'string' || !question.trim() || question.length > 1000)) throw new HttpError(400, 'Введите вопрос до 1000 символов.')
+  if(typeof dialogId!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(dialogId))throw new HttpError(400,'Некорректный диалог.')
+  const contextRun = String(runId ?? project.runs[0]?.id ?? '')
+  const history = (project.conversations??[]).filter(m=>(m.dialogId??'legacy')===dialogId && String(m.runId??project.runs[0]?.id??'')===contextRun && m.answer).slice(-4).map(m=>({question:redact(m.question).slice(0,400),answer:redact(m.answer).slice(0,800)}))
+  if(question){project.assistantJob={id:crypto.randomUUID(),processId:process.pid,status:'running',question:redact(question.trim()),dialogId,runId:contextRun,time:Date.now()};projectRepository.save(project)}
   busy.add(projectId)
   try {
     const base = structuredClone(snapshot)
     base.reports = base.reports.filter(r => r.origin !== 'ai').map(r => { if (r.riskAssessment) { r.severity = r.riskAssessment.originalSeverity; delete r.riskAssessment }; delete r.aiExplanation; return r })
     delete base.aiSummary
     normalizeReports(base)
-    const result = await projectAI(base, { userId: user.id, projectId, question: question ? redact(question.trim()) : undefined, signal: AbortSignal.timeout(100000) })
+    const result = await projectAI(base, { userId: user.id, projectId, history, question: question ? redact(question.trim()) : undefined, signal: AbortSignal.timeout(100000) })
     const current = getProject(user, projectId)
     if (JSON.stringify(current.snapshot.commits) !== JSON.stringify(liveSnapshot.commits) || current.snapshot.meta.analyzedAt !== liveSnapshot.meta.analyzedAt) throw new HttpError(409, 'Исходный результат изменился; повторите запрос.')
     if (question) {
-      const answer = { question: redact(question.trim()), answer: result.meta.ai.status === 'completed' ? result.aiSummary : null, ai: result.meta.ai, time: Date.now() }
-      current.project.conversations = [...(current.project.conversations ?? []), answer].slice(-20)
+      const answer = { id: current.project.assistantJob?.id, dialogId, runId:contextRun, question: redact(question.trim()), answer: result.meta.ai.status === 'completed' ? result.aiSummary : null, ai: result.meta.ai, time: Date.now() }
+      current.project.conversations = [...(current.project.conversations ?? []), answer].slice(-100)
+      current.project.assistantJob={...current.project.assistantJob,status:answer.answer?'completed':'failed',finishedAt:Date.now()}
       projectRepository.save(current.project)
       return { answer }
     }
@@ -48,5 +53,8 @@ export async function aiAction(user, projectId, question, runId) {
     if(run)saveReportDocument(current.project,current.project.snapshot,run)
     projectRepository.save(current.project)
     return { project: current.project, snapshot: current.project.snapshot }
+  } catch(error) {
+    if(question){const current=getProject(user,projectId);current.project.assistantJob={...current.project.assistantJob,status:'failed',error:error.message,finishedAt:Date.now()};projectRepository.save(current.project)}
+    throw error
   } finally { busy.delete(projectId) }
 }

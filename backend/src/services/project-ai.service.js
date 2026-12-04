@@ -7,10 +7,10 @@ import { openJsonStore } from '../storage/json.store.js'
 const cache = openJsonStore('ai-cache')
 function readCache() { try { const records=cache.read(); return Array.isArray(records) ? records.filter(r=>r&&r.ai?.status==='completed') : [] } catch { return [] } }
 let active = 0
-export async function projectAI(snapshot, { userId, projectId, question, signal, aiOptions = {} } = {}) {
+export async function projectAI(snapshot, { userId, projectId, question, history = [], signal, aiOptions = {} } = {}) {
   const config = aiConfiguration(aiOptions)
   const scope = `${userId}:${projectId}`
-  const key = createHash('sha256').update(JSON.stringify({ scope, version: reportingVersion + ':prompt9-paragraphs', rulesVersion: snapshot.meta?.securityRulesVersion ?? 'legacy', provider: config.provider, model: config.model, credential: createHash('sha256').update(config.key).digest('hex'), commits: snapshot.commits, files: snapshot.sourceFiles, reports: snapshot.reports.map(({runId,createdAt,updatedAt,aiExplanation,riskAssessment,sources,...r}) => r), graph: snapshot.edges, checks: snapshot.verification?.repositories.map(r => ({ repository: r.repository, commit: r.commit, steps: r.steps.map(s => ({tool:s.tool,project:s.project,status:s.status,tests:s.tests,findings:s.findings,cases:s.cases?.map(({durationMs,...c}) => c)})) })), question })).digest('hex')
+  const key = createHash('sha256').update(JSON.stringify({ scope, version: reportingVersion + ':prompt9-paragraphs', rulesVersion: snapshot.meta?.securityRulesVersion ?? 'legacy', provider: config.provider, model: config.model, credential: createHash('sha256').update(config.key).digest('hex'), commits: snapshot.commits, files: snapshot.sourceFiles, reports: snapshot.reports.map(({runId,createdAt,updatedAt,aiExplanation,riskAssessment,sources,...r}) => r), graph: snapshot.edges, checks: snapshot.verification?.repositories.map(r => ({ repository: r.repository, commit: r.commit, steps: r.steps.map(s => ({tool:s.tool,project:s.project,status:s.status,tests:s.tests,findings:s.findings,cases:s.cases?.map(({durationMs,...c}) => c)})) })), question, history })).digest('hex')
   const prior = readCache().find(r => r.id === key && r.scope === scope && Date.now() - r.time < 7 * 86400000)
   if (prior) {
     snapshot.meta.ai = { ...prior.ai, cacheHit: true, requestUsage: { total_tokens: 0 } }
@@ -21,7 +21,7 @@ export async function projectAI(snapshot, { userId, projectId, question, signal,
   while (active >= 2) await wait(100, undefined, { signal })
   active++
   try {
-    const result = await enrichWithAI(snapshot, { ...aiOptions, question, signal })
+    const result = await enrichWithAI(snapshot, { ...aiOptions, question, history, signal })
     normalizeReports(result)
     if (result.meta.ai.status === 'completed') {
       const records = readCache().filter(r => r.id !== key).slice(-49)

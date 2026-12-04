@@ -1,3 +1,4 @@
+import { activeProject } from '../navigation.js'
 import { useEffect, useId, useRef, useState } from 'react'
 import brandMark from '../../assets/brand-mark.svg'
 import { sectionFor, subsections } from './workspaceNavigation.js'
@@ -81,7 +82,7 @@ export function Layout({ page, title, actions, projectName, username, children }
   const main = useRef(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const defaultSection = subsections[sectionFor(page)] ? sectionFor(page) : null
-  const storageKey=`portagraph:nav:${username}:${new URLSearchParams(window.location.search).get('project')??'local'}`
+  const storageKey=`portagraph:nav:${username}:${activeProject()??'local'}`
   const [expandedSections,setExpandedSections]=useState(()=>{let stored=[];try{const value=JSON.parse(window.localStorage.getItem(storageKey));if(Array.isArray(value))stored=value.filter(id=>subsections[id])}catch{}return new Set([...stored,...(defaultSection?[defaultSection]:[])])})
   function setExpandedSection(id,open){setExpandedSections(current=>{const next=new Set(current);if(open)next.add(id);else next.delete(id);return next})}
   useEffect(()=>{if(defaultSection)setExpandedSections(current=>current.has(defaultSection)?current:new Set([...current,defaultSection]))},[page,defaultSection])

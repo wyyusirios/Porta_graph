@@ -46,7 +46,8 @@ async function findFile(root, pathname) {
 export async function serveStatic(request, response, pathname) {
   const root = staticRoot()
   if (!root || !['GET', 'HEAD'].includes(request.method)) return false
-  const found = await findFile(root, pathname)
+  const appRoute = /^\/(?:projects|overview|repositories|analysis|map|changes|findings|security|impact|assistant|docs|source|code)(?:\/[^\\\0]*)?$/.test(pathname)
+  const found = await findFile(root, appRoute ? '/app.html' : pathname)
   if (!found) return false
   const extension = extname(found.file).toLowerCase()
   // Vite puts content-hashed bundles in /assets/: they never change for a given name.

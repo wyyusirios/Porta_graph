@@ -714,3 +714,9 @@ code { font: inherit; color: var(--database); }
 .ai-text { max-width:96ch; overflow-wrap:anywhere; }
 .ai-text > p { margin:0 0 16px; white-space:pre-wrap; line-height:1.8; }
 .ai-text > p:last-child { margin-bottom:0; }
+
+.assistant-dialog-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.assistant-dialog-heading h2 { margin:0; }
+.assistant-dialog-heading .button { width:auto; flex:none; }
+.assistant-history { margin-block:12px 20px; }
+.assistant-history select { width:100%; max-width:540px; }

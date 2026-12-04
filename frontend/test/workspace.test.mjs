@@ -45,7 +45,7 @@ async function waitFor(check) {
   assert.ok(check(), 'UI did not reach expected state')
 }
 
-async function open(t, { repositories = [], duplicate = false, snapshot = null, analysisError = false, list = false, background = false, runs: initialRuns, route = 'overview', job } = {}) {
+async function open(t, { repositories = [], duplicate = false, snapshot = null, analysisError = false, list = false, background = false, runs: initialRuns, route = 'overview', job, assistantReply } = {}) {
   const dom = new JSDOM('<div id="root"></div>', { url: list ? 'http://localhost/app.html' : `http://localhost/app.html?project=abc-123#/${route}`, runScripts: 'outside-only', pretendToBeVisual: true })
   t.after(() => dom.window.close())
   const { window } = dom
@@ -76,7 +76,7 @@ async function open(t, { repositories = [], duplicate = false, snapshot = null, 
     else if (options.method === 'POST' && path.endsWith('/ai')) {
       posts.push({aiOnly:true});snapshot={...snapshot,aiSummary:'Повторный разбор сохранённых проверок.',meta:{...snapshot.meta,ai:{provider:'cloudru',status:'completed',actualModel:'test/model'}}};result={project:saved,snapshot}
     } else if (options.method === 'POST' && path.endsWith('/assistant')) {
-      posts.push({question:JSON.parse(options.body).question});result={answer:{question:JSON.parse(options.body).question,answer:'Компонент обрабатывает запросы по сохранённому графу.',ai:{status:'completed'}}}
+      if(assistantReply)await assistantReply;posts.push({question:JSON.parse(options.body).question});result={answer:{question:JSON.parse(options.body).question,answer:'Компонент обрабатывает запросы по сохранённому графу.',ai:{status:'completed'}}}
     } else if (options.method === 'POST' && path.endsWith('/analysis')) {
       if (analysisError) return { ok: false, status: 502, json: async () => ({ error: 'GitHub недоступен. Повторите анализ.' }) }
       snapshot = analyzeSources(saved.name, saved.repositories.map((repository) => ({ repository, commit: 'a'.repeat(40), warnings: [], paths: ['src/main.js', 'lib/util.js'], files: [
@@ -125,7 +125,7 @@ test('explain with AI opens assistant, supplies component and finding and submit
  assert.ok(posts[0].question.length<=1000)
  assert.match(document.querySelector('.assistant-context').textContent,/Замечание: Запись HTML напрямую/)
  assert.match(document.querySelector('input[type="search"]').value,/Компонент:/)
- assert.equal(new URLSearchParams(window.location.search).get('project'),'abc-123')
+ assert.equal(window.history.state?.projectId,'abc-123')
  assert.ok(!window.location.hash.includes('/explain'))
  await navigate(window,'overview');await navigate(window,`assistant/${report.id}/context/1`)
  await new Promise(r=>setTimeout(r,25));assert.equal(posts.filter(p=>p.question).length,1)
@@ -183,7 +183,7 @@ test('new project connection automatically analyzes source and opens the generat
   Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(input, repo.url)
   input.dispatchEvent(new window.Event('input', { bubbles: true }))
   document.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }))
-  await waitFor(() => window.location.hash === '#/overview' && document.querySelector('.analysis-metadata'))
+  await waitFor(() => window.location.pathname === '/overview' && document.querySelector('.analysis-metadata'))
   await navigate(window, 'map')
   await waitFor(() => document.querySelectorAll('.react-flow__node-component').length === 3)
   assert.deepEqual(posts, [{ url: repo.url }])
@@ -330,7 +330,7 @@ test('server starts checks on connection and UI polls completion with actual tes
   document.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }))
   await waitFor(() => document.querySelector('.verification-panel'))
   await waitFor(() => document.querySelector('.verification-counts')?.textContent.includes('Тестов: 2'))
-  assert.equal(window.location.hash, '#/analysis')
+  assert.equal(window.location.pathname, '/analysis')
   assert.match(document.querySelector('.verification-counts').textContent, /Упало: 1/)
   const expand = [...document.querySelectorAll('button')].find(b => b.textContent === 'Раскрыть проверки')
   expand.click()
@@ -456,13 +456,13 @@ test('sidebar disclosures support keyboard and child links keep project and acti
   const parent=document.querySelector('.sidebar button[data-section="repositories"]')
   parent.focus();parent.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))
   await waitFor(()=>parent.getAttribute('aria-expanded')==='true')
-  assert.equal(window.location.hash,'#/overview')
+  assert.equal(window.location.pathname,'/overview')
   const list=document.getElementById(parent.getAttribute('aria-controls'))
   parent.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))
   assert.equal(document.activeElement,list.querySelector('a'))
   list.querySelector('a[href="#/analysis"]').click()
   await waitFor(()=>document.querySelector('main').dataset.page==='analysis')
-  assert.equal(window.location.search,'?project=abc-123')
+  assert.equal(window.location.search,''); assert.equal(window.history.state.projectId,'abc-123')
   assert.equal(parent.dataset.active,'true');assert.equal(parent.getAttribute('aria-expanded'),'true')
   assert.equal(list.querySelector('[aria-current="page"]').textContent,'Анализ')
   const other=document.querySelector('.sidebar button[data-section="map"]');other.click()
@@ -592,4 +592,26 @@ test('report recommendations open the saved problem in Findings with its solutio
   await waitFor(()=>document.querySelector('.report-row'))
   assert.match(document.querySelector('.report-row').textContent,/Проблема старого отчёта/)
   assert.deepEqual(errors,[])
+})
+
+
+test('assistant request survives leaving its page and new dialogue preserves previous answers',async t=>{
+ const snapshot=analyzeSources('memory',[{repository:repo,commit:'a'.repeat(40),paths:['src/a.js'],files:[{path:'src/a.js',text:'export const x=1;'}]}])
+ let release;const assistantReply=new Promise(resolve=>{release=resolve})
+ const {window,document,posts,errors}=await open(t,{repositories:[repo],snapshot,route:'assistant',assistantReply})
+ const input=document.querySelector('input[type="search"]')
+ Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set.call(input,'Объясни кратко')
+ input.dispatchEvent(new window.Event('input',{bubbles:true}))
+ await new Promise(r=>setTimeout(r,10));document.querySelector('form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}))
+ await waitFor(()=>document.querySelector('button[type="submit"]').disabled)
+ await navigate(window,'overview');await navigate(window,'assistant')
+ assert.match(document.querySelector('button[type="submit"]').textContent,/Ожидаем/)
+ release();await waitFor(()=>document.querySelector('[aria-label="Диалог с ИИ"]').textContent.includes('Компонент обрабатывает запросы'))
+ await navigate(window,'docs');await navigate(window,'assistant')
+ assert.match(document.querySelector('[aria-label="Диалог с ИИ"]').textContent,/Объясни кратко/)
+ document.querySelector('.assistant-dialog-heading button').click()
+ await waitFor(()=>!document.querySelector('[aria-label="Диалог с ИИ"]').textContent.includes('Компонент обрабатывает запросы'))
+ const history=document.querySelector('.assistant-history select');history.value='legacy';history.dispatchEvent(new window.Event('change',{bubbles:true}))
+ await waitFor(()=>document.querySelector('[aria-label="Диалог с ИИ"]').textContent.includes('Компонент обрабатывает запросы'))
+ assert.equal(posts.length,1);assert.deepEqual(errors,[])
 })

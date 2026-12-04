@@ -1,5 +1,6 @@
+import { assistantMemory } from '../assistantMemory.js'
 import { AiText } from '../components/AiText.jsx'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { relationLabels, types } from '../data.js'
 import { documentStatuses, includesText, useWorkspaceData } from '../workspaceData.js'
 import { SearchField } from '../components/SearchField.jsx'
@@ -110,28 +111,32 @@ function searchWorkspace(query, searchIndex) {
   }).filter((entry) => entry.score > 0).sort((a, b) => b.score - a.score)
 }
 
-export function Assistant({ endpoint, conversations = [], context, explanation,autoExplain=false,contextId }) {
+export function Assistant({ endpoint, conversations = [], assistantJob, context, explanation,autoExplain=false,contextId }) {
   const snapshot = useWorkspaceData()
-  const [query, setQuery] = useState('')
-  const [submitted, setSubmitted] = useState('')
-  const [mode, setMode] = useState('ai'), [messages, setMessages] = useState(conversations), [pending, setPending] = useState(false), [error, setError] = useState('')
+  const store=useMemo(()=>assistantMemory(endpoint,conversations,assistantJob),[endpoint])
+  const state=useSyncExternalStore(store.subscribe,store.get)
+  const {query,submitted,mode,error,dialogId}=state
+  const messages=state.messages.filter(m=>(m.dialogId??'legacy')===dialogId)
+  const pending=state.job?.status==='running'
+  const pendingQuestion=pending?state.job.question:''
+  const setQuery=query=>store.update({query}),setMode=mode=>store.update({mode}),setSubmitted=submitted=>store.update({submitted})
   const searchIndex = useMemo(() => createSearchIndex(snapshot), [snapshot])
   const results = searchWorkspace(submitted, searchIndex)
   const sentExplanation=useRef(null)
-  const [pendingQuestion,setPendingQuestion]=useState('')
-  const sendQuestion=useCallback(async(question,runId,keepDraft=false)=>{
-    setPending(true);setError('');setPendingQuestion(question)
-    try {const result=await api(`${endpoint}/assistant`,{question,...(runId?{runId}:{})});setMessages(previous=>[...previous,result.answer]);if(!keepDraft)setQuery('')}
-    catch(error){setError(error.message||'Не удалось получить ответ ИИ')}
-    finally{setPending(false);setPendingQuestion('')}
-  },[endpoint])
+  const sendQuestion=useCallback((question,runId,keepDraft=false)=>store.send(question,runId,keepDraft),[store])
+  useEffect(()=>{
+    if(!pending)return
+    let stopped=false
+    const timer=setInterval(()=>api(endpoint).then(result=>{if(!stopped)store.hydrate(result.project)}).catch(()=>{}),2000)
+    return()=>{stopped=true;clearInterval(timer)}
+  },[store,endpoint,pending])
   useEffect(()=>{
     if(!autoExplain||!explanation||sentExplanation.current===explanation.key)return
     // A deferred action survives StrictMode's setup/cleanup probe without duplicate paid requests.
     const timer=setTimeout(()=>{
       sentExplanation.current=explanation.key;setMode('ai');setQuery(explanation.question)
       const suffix=explanation.runId?`/${explanation.runId}`:''
-      window.history.replaceState(null,'',`${window.location.pathname}${window.location.search}#/assistant/${encodeURIComponent(contextId)}/context${suffix}`)
+      window.history.replaceState(window.history.state,'',`${window.location.pathname}${window.location.search}#/assistant/${encodeURIComponent(contextId)}/context${suffix}`)
       window.dispatchEvent(new Event('hashchange'))
       void sendQuestion(explanation.question,explanation.runId,true)
     },0)
@@ -170,7 +175,7 @@ export function Assistant({ endpoint, conversations = [], context, explanation,a
       </form>
       {error && <p role="alert">{error}</p>}
       {pendingQuestion && <section className="card summary-card" role="status"><h2>Разбираем выбранный контекст</h2><p>{explanation?.title??pendingQuestion}</p><p className="small muted">ИИ сопоставляет компонент, результаты проверок и доказательства. Ответ появится в диалоге ниже.</p></section>}
-      {mode === 'ai' && <section className="card summary-card" aria-label="Диалог с ИИ"><button className="button" onClick={()=>setMessages([])}>Новый диалог</button>{messages.length ? messages.map((message,index) => <div className="panel-section" key={index}><h2>{message.question}</h2><AiText text={message.answer ?? 'Не удалось получить ответ ИИ'} /></div>) : <p>Задайте вопрос о компонентах, зависимостях или результатах проверок. Используются сохранённые данные проекта.</p>}</section>}
+      {mode === 'ai' && <section className="card summary-card" aria-label="Диалог с ИИ"><div className="assistant-dialog-heading"><h2>Диалог</h2><div className="inline-actions"><a className="text-link" href="#/impact">Отчёты проекта →</a><button className="button" type="button" onClick={()=>store.newDialog()}>Новый диалог</button></div></div><label className="field assistant-history">История диалогов<select value={dialogId} onChange={event=>store.update({dialogId:event.target.value,query:'',error:''})}>{[...new Set([dialogId,...state.messages.map(m=>m.dialogId??'legacy'),...(state.job?.dialogId?[state.job.dialogId]:[])])].map(id=><option key={id} value={id}>{(state.messages.find(m=>(m.dialogId??'legacy')===id)?.question??(state.job?.dialogId===id?state.job.question:'Новый диалог')).slice(0,70)}</option>)}</select></label>{messages.length ? messages.map((message,index) => <div className="panel-section" key={index}><h2>{message.question}</h2><AiText text={message.answer ?? 'Не удалось получить ответ ИИ'} /></div>) : <p>Задайте вопрос о компонентах, зависимостях или результатах проверок. Используются сохранённые данные проекта.</p>}</section>}
       {mode === 'local' && submitted && <section className="card summary-card" aria-labelledby="assistant-results">
         <h2 id="assistant-results">результаты поиска</h2>
         <p role="status">{results.length ? `«${submitted}», найдено: ${results.length}` : `По запросу «${submitted}» ничего не найдено.`}</p>

@@ -1,3 +1,4 @@
+import { activeProject } from '../navigation.js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ReactFlow, Background, MiniMap, MarkerType, BaseEdge, applyNodeChanges, useReactFlow, ReactFlowProvider, useViewport } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
@@ -86,7 +87,7 @@ function Canvas({ projection, selectedId, search, onSelect, onClear, focusId, vi
   </div>
 }
 export function GraphCanvas({storageScope='system-map',revision,...props}) {
-  const project=new URLSearchParams(window.location.search).get('project')??'local'
+  const project=activeProject()??'local'
   const shape=[props.projection.nodes.map(n=>n.id).sort(),props.projection.edges.map(e=>[e.id,e.from,e.to]).sort((a,b)=>a[0].localeCompare(b[0]))]
   const storageKey=graphStateKey(project,storageScope,JSON.stringify([revision??'',shape]))
   return <ReactFlowProvider key={storageKey}><Canvas {...props} storageKey={storageKey} /></ReactFlowProvider>
