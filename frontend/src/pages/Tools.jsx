@@ -1,3 +1,4 @@
+import { AiText } from '../components/AiText.jsx'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { relationLabels, types } from '../data.js'
 import { documentStatuses, includesText, useWorkspaceData } from '../workspaceData.js'
@@ -169,7 +170,7 @@ export function Assistant({ endpoint, conversations = [], context, explanation,a
       </form>
       {error && <p role="alert">{error}</p>}
       {pendingQuestion && <section className="card summary-card" role="status"><h2>Разбираем выбранный контекст</h2><p>{explanation?.title??pendingQuestion}</p><p className="small muted">ИИ сопоставляет компонент, результаты проверок и доказательства. Ответ появится в диалоге ниже.</p></section>}
-      {mode === 'ai' && <section className="card summary-card" aria-label="Диалог с ИИ"><button className="button" onClick={()=>setMessages([])}>Новый диалог</button>{messages.length ? messages.map((message,index) => <div className="panel-section" key={index}><h2>{message.question}</h2><p style={{whiteSpace:'pre-wrap'}}>{message.answer ?? 'Не удалось получить ответ ИИ'}</p></div>) : <p>Задайте вопрос о компонентах, зависимостях или результатах проверок. Используются сохранённые данные проекта.</p>}</section>}
+      {mode === 'ai' && <section className="card summary-card" aria-label="Диалог с ИИ"><button className="button" onClick={()=>setMessages([])}>Новый диалог</button>{messages.length ? messages.map((message,index) => <div className="panel-section" key={index}><h2>{message.question}</h2><AiText text={message.answer ?? 'Не удалось получить ответ ИИ'} /></div>) : <p>Задайте вопрос о компонентах, зависимостях или результатах проверок. Используются сохранённые данные проекта.</p>}</section>}
       {mode === 'local' && submitted && <section className="card summary-card" aria-labelledby="assistant-results">
         <h2 id="assistant-results">результаты поиска</h2>
         <p role="status">{results.length ? `«${submitted}», найдено: ${results.length}` : `По запросу «${submitted}» ничего не найдено.`}</p>
