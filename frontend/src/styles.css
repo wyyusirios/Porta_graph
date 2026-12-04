@@ -738,3 +738,4 @@ code { font: inherit; color: var(--database); }
 .overview-section-link:hover { color:var(--ember); }
 .overview-section-link:focus-visible { outline:2px solid var(--paper); outline-offset:4px; }
 .overview-report-list a { display:grid; gap:8px; min-width:0; }
+.graph-routing-notice { margin:0; padding:12px 20px; text-align:center; line-height:1.6; overflow-wrap:anywhere; }

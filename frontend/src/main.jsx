@@ -131,7 +131,7 @@ function Workspace({ project, user, endpoint, onAnalyzed, onProjectUpdated }) {
   }, [])
 
   useEffect(() => {
-    document.title = `${title.replaceAll('-', ' ')}, ${project.name}, PortaGraph`
+    document.title = 'PortaGraph'
     window.scrollTo(0, 0)
   }, [title, project.name])
 

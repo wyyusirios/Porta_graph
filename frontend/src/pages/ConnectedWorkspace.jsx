@@ -35,7 +35,7 @@ export function ConnectedWorkspace({ initialProject, user, hash, onAnalyzed }) {
   useEffect(() => { setProject(initialProject) }, [initialProject])
 
   useEffect(() => {
-    document.title = `${title}, ${project.name}, PortaGraph`
+    document.title = 'PortaGraph'
     window.scrollTo(0, 0)
   }, [title, project.name])
 

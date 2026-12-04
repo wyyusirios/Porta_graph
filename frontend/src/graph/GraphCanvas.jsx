@@ -75,7 +75,7 @@ function Canvas({ projection, selectedId, search, onSelect, onClear, focusId, vi
   return <div className="architecture-canvas" ref={canvasRef}>
     {layout.warning && <p role="status">{layout.warning}</p>}
     {storageNotice && <p className="small muted" role="status">{storageNotice}</p>}
-    {routing.unavailable>0 && <p className="small muted" role="status">Не удалось проложить {routing.unavailable} связей: узлы перекрываются или достигнут бюджет маршрутизации. Нажмите «Вернуть исходное». Сами зависимости сохранены в инспекторе.</p>}
+    {routing.unavailable>0 && <p className="small muted graph-routing-notice" role="status">Не удалось проложить {routing.unavailable} связей: узлы перекрываются или достигнут бюджет маршрутизации. Нажмите «Вернуть исходное». Сами зависимости сохранены в инспекторе.</p>}
     <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} onNodesChange={(changes) => {if(changes.some(c=>c.type==='position'&&c.dragging!==true))saveAfterPositionChange.current=true;setPositions((current) => applyNodeChanges(changes.filter(c=>!c.id?.startsWith('category-frame-')), current))}} onNodeClick={(_, node) => {if(node.data.component)onSelect(node.data.component)}} onPaneClick={() => { setSelectedEdge(null); onClear() }} onEdgeClick={(_, edge) => setSelectedEdge(edge.id)}
       onNodeDragStop={()=>remember()} onMoveEnd={(event)=>{if(event)remember()}}
       nodesConnectable={false} edgesReconnectable={false} deleteKeyCode={null} autoPanOnNodeFocus={false} minZoom={0.02} maxZoom={2} colorMode="dark" proOptions={{ hideAttribution: true }}
